@@ -1,6 +1,6 @@
 # Drawing Uploader
 
-Static drawing uploader for tracing SVG, PNG, and JPG artwork, setting a scale, and preparing a 27-bit point stream for an ESP32.
+Static drawing uploader for tracing SVG artwork, setting a scale, and preparing a 27-bit point stream for an ESP32.
 
 ## Run locally
 
@@ -23,7 +23,7 @@ The build copies the static page and stylesheet into `dist/` and bundles the bro
 
 ## Use
 
-1. Import an SVG, PNG, or JPG using the file picker or drag-and-drop.
+1. Import an SVG using the file picker or drag-and-drop. For raster artwork, trace it in external software and export it as SVG first.
 2. Select auto trace or manual trace.
 3. Set a known length by positioning the scale line and entering its length in centimeters.
 4. Send the bitstream over Web Serial or download the `.bin` file. The stream is prepared automatically.

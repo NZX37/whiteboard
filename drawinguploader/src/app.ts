@@ -1,13 +1,9 @@
-import { Buffer } from "buffer";
-import potrace from "potrace";
-import { convertLength, linesort, readMultilayerSvg } from "vpype-js";
+import { convertLength, LineCollection, linesort, readMultilayerSvg } from "vpype-js";
 
 type Point = { x: number; y: number; pen: boolean };
 type Stroke = Point[];
 type AutoPointRef = { strokeIndex: number; pointIndex: number };
 type ScaleCalibration = { pixelsPerMm: number };
-const RASTER_STEPS_MIN = 2;
-const RASTER_STEPS_MAX = 5;
 type SerialWriter = { write(data: Uint8Array): Promise<void>; releaseLock(): void };
 type SerialPort = {
   open(options: { baudRate: number }): Promise<void>;
@@ -15,7 +11,7 @@ type SerialPort = {
 };
 type SerialApi = { requestPort(): Promise<SerialPort> };
 
-const byId = <T extends HTMLElement>(id: string): T => {
+function byId<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
   if (!element) throw new Error(`Missing page element: ${id}`);
   return element as T;
@@ -46,9 +42,6 @@ const ui = {
   manualHint: byId("manualHint"),
   undoManualButton: byId<HTMLButtonElement>("undoManualButton"),
   finishManualPathButton: byId<HTMLButtonElement>("finishManualPathButton"),
-  rasterControls: byId("rasterControls"),
-  rasterSensitivity: byId<HTMLInputElement>("rasterSensitivity"),
-  rasterSensitivityValue: byId<HTMLOutputElement>("rasterSensitivityValue"),
   scaleLength: byId<HTMLInputElement>("scaleLength"),
   scaleStatus: byId("scaleStatus"),
   pointCount: byId("pointCount"),
@@ -70,14 +63,15 @@ const state: {
   file: File | null;
   image: HTMLImageElement | null;
   imageUrl: string | null;
-  mode: "auto" | "manual";
+  isAutoMode: boolean;
   autoStrokes: Stroke[];
   autoEditStrokes: Stroke[] | null;
   autoEditMode: boolean;
   draggedAutoPoint: AutoPointRef | null;
   hoveredAutoPoint: AutoPointRef | null;
   autoTracePixelsPerMm: number | null;
-  autoTraceRasterSensitivity: number | null;
+  autoTracing: boolean;
+  autoTraceGeneration: number;
   manualStrokes: Stroke[];
   tracing: boolean;
   manualLineMode: boolean;
@@ -101,14 +95,15 @@ const state: {
   file: null,
   image: null,
   imageUrl: null,
-  mode: "auto",
+  isAutoMode: true,
   autoStrokes: [],
   autoEditStrokes: null,
   autoEditMode: false,
   draggedAutoPoint: null,
   hoveredAutoPoint: null,
   autoTracePixelsPerMm: null,
-  autoTraceRasterSensitivity: null,
+  autoTracing: false,
+  autoTraceGeneration: 0,
   manualStrokes: [],
   tracing: false,
   manualLineMode: true,
@@ -240,7 +235,7 @@ function normalizedAutoStrokes(): Stroke[] {
 }
 
 function visibleStrokes(): Stroke[] {
-  return state.mode === "auto"
+  return state.isAutoMode
     ? state.autoEditStrokes ?? normalizedAutoStrokes()
     : state.manualStrokes;
 }
@@ -380,7 +375,7 @@ function draw(): void {
   context!.restore();
 
   if (
-    state.mode === "manual" &&
+    !state.isAutoMode &&
     state.tracing &&
     state.manualLineMode &&
     state.manualStrokeActive &&
@@ -444,56 +439,74 @@ function draw(): void {
   }
 }
 
-function setMode(mode: "auto" | "manual"): void {
-  state.mode = mode;
-  if (mode !== "auto") {
-    state.autoEditMode = false;
-    state.draggedAutoPoint = null;
-    state.hoveredAutoPoint = null;
-    canvas.style.cursor = "";
+function stopAutoEditing(): void {
+  state.autoEditMode = false;
+  state.draggedAutoPoint = null;
+  state.hoveredAutoPoint = null;
+  canvas.style.cursor = "";
+}
+
+function resetAutoTraceEdits(): void {
+  state.autoEditStrokes = null;
+  stopAutoEditing();
+}
+
+function resetImageState(): void {
+  state.autoTraceGeneration++;
+  Object.assign(state, {
+    autoStrokes: [],
+    autoTracePixelsPerMm: null,
+    autoTracing: false,
+    manualStrokes: [],
+    tracing: false,
+    manualStrokeActive: false,
+    manualCursor: null,
+    scaleLine: null,
+    scaleMode: false,
+    snapScaleLine: false,
+    rotation: 0,
+    flipX: false,
+    flipY: false,
+    zoom: 1,
+    panX: 0,
+    panY: 0,
+    panning: false,
+    panOrigin: null,
+    draggedHandle: null
+  });
+  resetAutoTraceEdits();
+  invalidateBitstream();
+}
+
+function setMode(isAutoMode: boolean): void {
+  state.isAutoMode = isAutoMode;
+  if (!isAutoMode) {
+    stopAutoEditing();
   }
-  if (mode !== "manual") {
+  if (isAutoMode) {
     state.tracing = false;
     state.manualStrokeActive = false;
     state.manualCursor = null;
     ui.manualButton.textContent = "Start manual tracing";
   }
   invalidateBitstream();
-  ui.autoMode.classList.toggle("selected", mode === "auto");
-  ui.manualMode.classList.toggle("selected", mode === "manual");
-  ui.traceButton.classList.toggle("hidden", mode !== "auto");
-  ui.manualButton.classList.toggle("hidden", mode !== "manual");
-  ui.traceButton.disabled = !state.file || mode !== "auto";
-  ui.manualButton.disabled = !state.file || mode !== "manual";
+  ui.autoMode.classList.toggle("selected", isAutoMode);
+  ui.manualMode.classList.toggle("selected", !isAutoMode);
+  ui.traceButton.classList.toggle("hidden", !isAutoMode);
+  ui.manualButton.classList.toggle("hidden", isAutoMode);
+  ui.traceButton.disabled = !state.file || !isAutoMode;
+  ui.manualButton.disabled = !state.file || isAutoMode;
   ui.previewCaption.textContent = state.file
-    ? (mode === "auto" ? "Drag to pan · wheel to zoom" : "Drag to pan · start tracing to draw")
+    ? (isAutoMode ? "Drag to pan | wheel to zoom" : "Drag to pan | start tracing to draw")
     : "";
-  updateRasterControls();
   updateAutoEditControls();
   updateManualTools();
   updatePointSummary();
   draw();
 }
 
-function isRasterFile(file: File): boolean {
-  return !file.name.toLowerCase().endsWith(".svg");
-}
-
-function updateRasterControls(): void {
-  const visible = state.mode === "auto" && state.file !== null && isRasterFile(state.file);
-  ui.rasterControls.classList.toggle("hidden", !visible);
-  ui.rasterSensitivity.disabled = !visible;
-}
-
-function stepsFromSensitivity(sensitivity: number): number {
-  return Math.round(
-    RASTER_STEPS_MIN +
-    (RASTER_STEPS_MAX - RASTER_STEPS_MIN) * sensitivity / 100
-  );
-}
-
 function updateManualTools(): void {
-  const manualActive = state.mode === "manual" && state.tracing;
+  const manualActive = !state.isAutoMode && state.tracing;
   ui.manualTools.classList.toggle("hidden", !manualActive);
   ui.straightLineCheckbox.checked = state.manualLineMode;
   ui.straightLineCheckbox.disabled = !manualActive;
@@ -507,13 +520,13 @@ function updateManualTools(): void {
     : "Drag to draw freehand strokes.";
   if (manualActive) {
     ui.previewCaption.textContent = state.manualLineMode
-      ? "Click vertices · wheel to zoom"
-      : "Drag to draw · wheel to zoom";
+      ? "Click vertices | wheel to zoom"
+      : "Drag to draw | wheel to zoom";
   }
 }
 
 function updateAutoEditControls(): void {
-  const available = state.mode === "auto" && state.autoStrokes.length > 0;
+  const available = state.isAutoMode && state.autoStrokes.length > 0;
   ui.editAutoButton.classList.toggle("hidden", !available);
   ui.editAutoButton.disabled = !available;
   ui.editAutoButton.textContent = state.autoEditMode ? "Done editing" : "Edit auto-trace path";
@@ -529,8 +542,8 @@ function updatePointSummary(): void {
 
 function loadFile(file: File): void {
   const extension = file.name.split(".").pop()?.toLowerCase();
-  if (!extension || !["svg", "png", "jpg", "jpeg"].includes(extension)) {
-    setMessage("Choose an SVG, PNG, JPG, or JPEG file.", "error");
+  if (extension !== "svg") {
+    setMessage("Choose an SVG file.", "error");
     return;
   }
   if (state.imageUrl) URL.revokeObjectURL(state.imageUrl);
@@ -540,28 +553,7 @@ function loadFile(file: File): void {
     state.file = file;
     state.image = image;
     state.imageUrl = url;
-    state.autoStrokes = [];
-    state.autoEditStrokes = null;
-    state.autoEditMode = false;
-    state.draggedAutoPoint = null;
-    state.hoveredAutoPoint = null;
-    canvas.style.cursor = "";
-    state.autoTracePixelsPerMm = null;
-    state.autoTraceRasterSensitivity = null;
-    state.manualStrokes = [];
-    state.manualStrokeActive = false;
-    state.manualCursor = null;
-    state.scaleLine = null;
-    state.scaleMode = false;
-    state.snapScaleLine = false;
-    invalidateBitstream();
-    state.rotation = 0;
-    state.flipX = false;
-    state.flipY = false;
-    state.zoom = 1;
-    state.panX = 0;
-    state.panY = 0;
-    state.tracing = false;
+    resetImageState();
     ui.empty.classList.add("hidden");
     canvas.classList.remove("hidden");
     ui.rotateButton.disabled = false;
@@ -570,22 +562,20 @@ function loadFile(file: File): void {
     ui.zoomInButton.disabled = false;
     ui.zoomOutButton.disabled = false;
     ui.zoomReadout.disabled = false;
-    ui.traceButton.disabled = state.mode !== "auto";
-    ui.manualButton.disabled = state.mode !== "manual";
+    ui.traceButton.disabled = !state.isAutoMode;
+    ui.manualButton.disabled = state.isAutoMode;
     ui.scaleButton.disabled = false;
     ui.snapScaleCheckbox.disabled = true;
     ui.snapScaleCheckbox.checked = false;
     ui.scaleLength.disabled = false;
     ui.scaleStatus.textContent = "Not set";
     ui.manualButton.textContent = "Start manual tracing";
-    ui.rasterSensitivityValue.value = `${ui.rasterSensitivity.value}%`;
-    updateRasterControls();
     updateAutoEditControls();
     updateManualTools();
     ui.connectButton.disabled = !("serial" in navigator);
-    ui.imageInfo.textContent = `${file.name} · ${image.naturalWidth} × ${image.naturalHeight} px`;
+    ui.imageInfo.textContent = `${file.name} | ${image.naturalWidth} × ${image.naturalHeight} px`;
     ui.previewTitle.textContent = "Artwork";
-    ui.previewCaption.textContent = state.mode === "auto" ? "Drag to pan · wheel to zoom" : "Drag to pan · start tracing to draw";
+    ui.previewCaption.textContent = state.isAutoMode ? "Drag to pan | wheel to zoom" : "Drag to pan | start tracing to draw";
     ui.zoomReadout.textContent = "100%";
     setMessage("");
     setStatus("Loaded");
@@ -598,53 +588,6 @@ function loadFile(file: File): void {
     setMessage("This image could not be opened.", "error");
   };
   image.src = url;
-}
-
-function convertPotraceFillToStroke(svg: string): string {
-  return svg.replace(/<path\b([^>]*?)(\/?)>/gi, (_match, attributes: string, selfClosing: string) => {
-    const clean = attributes
-      .replace(/\sfill=(["']).*?\1/gi, "")
-      .replace(/\sstroke=(["']).*?\1/gi, "");
-    return `<path${clean} fill="none" stroke="black"${selfClosing}>`;
-  });
-}
-
-function rasterAsPng(file: File): Promise<Buffer> {
-  return new Promise((resolve, reject) => {
-    const image = new Image();
-    const url = URL.createObjectURL(file);
-    image.onload = () => {
-      URL.revokeObjectURL(url);
-      const canvas = document.createElement("canvas");
-      canvas.width = image.naturalWidth;
-      canvas.height = image.naturalHeight;
-      const context = canvas.getContext("2d");
-      if (!context) {
-        reject(new Error("Could not prepare the raster image."));
-        return;
-      }
-      context.fillStyle = "#fff";
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      context.drawImage(image, 0, 0);
-      context.fillStyle = "#fff";
-      context.fillRect(0, 0, canvas.width, 1);
-      context.fillRect(0, canvas.height - 1, canvas.width, 1);
-      context.fillRect(0, 0, 1, canvas.height);
-      context.fillRect(canvas.width - 1, 0, 1, canvas.height);
-      canvas.toBlob(async (blob) => {
-        if (!blob) {
-          reject(new Error("Could not convert the image to PNG."));
-          return;
-        }
-        resolve(Buffer.from(await blob.arrayBuffer()));
-      }, "image/png");
-    };
-    image.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error("This raster image could not be decoded."));
-    };
-    image.src = url;
-  });
 }
 
 function svgToStrokes(svg: string): Stroke[] {
@@ -664,40 +607,12 @@ function svgToStrokes(svg: string): Stroke[] {
   return strokes;
 }
 
-async function traceFile(
-  file: File,
-  calibration: ScaleCalibration,
-  rasterSteps: number
-): Promise<Stroke[]> {
-  let svg: string;
-  if (file.name.toLowerCase().endsWith(".svg")) {
-    svg = await file.text();
-  } else {
-    const png = await rasterAsPng(file);
-    svg = await new Promise<string>((resolve, reject) => {
-      potrace.posterize(
-        png,
-        {
-          threshold: -1,
-          steps: rasterSteps,
-          rangeDistribution: "auto",
-          turdSize: calibration.pixelsPerMm * calibration.pixelsPerMm,
-          optCurve: true,
-          optTolerance: calibration.pixelsPerMm,
-          blackOnWhite: true
-        },
-        (error, result) => {
-          if (error) reject(error);
-          else resolve(result);
-        }
-      );
-    });
-    svg = convertPotraceFillToStroke(svg);
-  }
-  return svgToStrokes(svg);
+async function traceFile(file: File): Promise<Stroke[]> {
+  return svgToStrokes(await file.text());
 }
 
 async function autoTrace(): Promise<void> {
+  if (state.autoTracing) return;
   if (!state.file) return;
   if (!state.scaleLine) {
     window.alert("Set the scale before tracing.");
@@ -710,6 +625,9 @@ async function autoTrace(): Promise<void> {
     setMessage(error instanceof Error ? error.message : "Set the scale before tracing.", "error");
     return;
   }
+  const file = state.file;
+  const traceGeneration = ++state.autoTraceGeneration;
+  state.autoTracing = true;
   state.scaleMode = false;
   state.tracing = false;
   ui.scaleStatus.textContent = "Set";
@@ -719,21 +637,15 @@ async function autoTrace(): Promise<void> {
   setWorkflowStep(4);
   setMessage("Tracing artwork…");
   state.autoTracePixelsPerMm = null;
-  state.autoTraceRasterSensitivity = null;
   invalidateBitstream();
   try {
-    const rasterSensitivity = Number(ui.rasterSensitivity.value);
-    const rasterSteps = stepsFromSensitivity(rasterSensitivity);
-    state.autoStrokes = await traceFile(state.file, calibration, rasterSteps);
-    state.autoEditStrokes = null;
-    state.autoEditMode = false;
-    state.draggedAutoPoint = null;
-    state.hoveredAutoPoint = null;
-    canvas.style.cursor = "";
+    const strokes = await traceFile(file);
+    if (traceGeneration !== state.autoTraceGeneration) return;
+    state.autoStrokes = strokes;
+    resetAutoTraceEdits();
     if (!state.autoStrokes.length) throw new Error("No paths were found in this image.");
     state.autoTracePixelsPerMm = calibration.pixelsPerMm;
-    state.autoTraceRasterSensitivity = isRasterFile(state.file) ? rasterSensitivity : null;
-    setMode("auto");
+    setMode(true);
     ui.previewTitle.textContent = "Auto trace";
     ui.previewCaption.textContent = `${state.autoStrokes.reduce((n, stroke) => n + stroke.length, 0).toLocaleString()} points`;
     ui.progressBar.style.width = "100%";
@@ -743,48 +655,39 @@ async function autoTrace(): Promise<void> {
     updatePointSummary();
     draw();
   } catch (error) {
+    if (traceGeneration !== state.autoTraceGeneration) return;
     setMessage(error instanceof Error ? error.message : "Could not trace this image.", "error");
     setStatus("Trace failed");
     ui.progressBar.style.width = "0";
   } finally {
-    ui.traceButton.disabled = state.mode !== "auto";
+    if (traceGeneration === state.autoTraceGeneration) {
+      state.autoTracing = false;
+      ui.traceButton.disabled = !state.isAutoMode;
+    }
   }
 }
 
 function optimizeStrokes(strokes: Stroke[]): Stroke[] {
-  const pending = strokes.filter((stroke) => stroke.length).map((stroke) => stroke.slice());
-  const ordered: Stroke[] = [];
-  let current = { x: 0, y: 0 };
-  while (pending.length) {
-    let bestIndex = 0;
-    let reverse = false;
-    let bestDistance = Infinity;
-    pending.forEach((stroke, index) => {
-      const first = stroke[0];
-      const last = stroke[stroke.length - 1];
-      const toFirst = Math.hypot(first.x - current.x, first.y - current.y);
-      const toLast = Math.hypot(last.x - current.x, last.y - current.y);
-      if (toFirst < bestDistance) {
-        bestDistance = toFirst;
-        bestIndex = index;
-        reverse = false;
-      }
-      if (toLast < bestDistance) {
-        bestDistance = toLast;
-        bestIndex = index;
-        reverse = true;
-      }
-    });
-    const stroke = pending.splice(bestIndex, 1)[0];
-    if (reverse) stroke.reverse();
-    ordered.push(stroke);
-    current = stroke[stroke.length - 1];
-  }
-  return ordered;
+  const pointOnlyStrokes = strokes.filter((stroke) => stroke.length === 1);
+  const lines = new LineCollection(
+    strokes
+      .filter((stroke) => stroke.length > 1)
+      .map((stroke) => new Float64Array(stroke.flatMap(({ x, y }) => [x, y])))
+  );
+  linesort(lines, { twoOpt: true });
+
+  const ordered = lines.lines.map((line) =>
+    Array.from({ length: line.length / 2 }, (_, index) => ({
+      x: line[index * 2],
+      y: line[index * 2 + 1],
+      pen: index > 0
+    }))
+  );
+  return [...ordered, ...pointOnlyStrokes];
 }
 
 function transformedStrokes(): Stroke[] {
-  const source = state.mode === "auto" ? visibleStrokes() : optimizeStrokes(state.manualStrokes);
+  const source = state.isAutoMode ? visibleStrokes() : optimizeStrokes(state.manualStrokes);
   const size = imageSize();
   return source.map((stroke) => stroke.map((point) => ({
     ...rotatePoint(point.x, point.y, size.width, size.height),
@@ -815,17 +718,9 @@ function getScaleCalibration(): ScaleCalibration {
 function preparePoints(): Point[] {
   const calibration = getScaleCalibration();
   const strokes = transformedStrokes();
-  if (!strokes.length) throw new Error(state.mode === "auto" ? "Run auto-trace first." : "Add a manual trace first.");
-  if (state.mode === "auto" && state.autoTracePixelsPerMm !== calibration.pixelsPerMm) {
+  if (!strokes.length) throw new Error(state.isAutoMode ? "Run auto-trace first." : "Add a manual trace first.");
+  if (state.isAutoMode && state.autoTracePixelsPerMm !== calibration.pixelsPerMm) {
     throw new Error("The scale changed after auto-tracing. Run auto-trace again to apply the 1 mm tolerances.");
-  }
-  if (
-    state.mode === "auto" &&
-    state.file &&
-    isRasterFile(state.file) &&
-    state.autoTraceRasterSensitivity !== Number(ui.rasterSensitivity.value)
-  ) {
-    throw new Error("Raster sensitivity changed after auto-tracing. Run auto-trace again.");
   }
   let minX = Infinity;
   let minY = Infinity;
@@ -904,8 +799,8 @@ function setScaleLine(): void {
   state.manualStrokeActive = false;
   state.manualCursor = null;
   invalidateBitstream();
-  ui.traceButton.disabled = state.mode !== "auto";
-  ui.manualButton.disabled = state.mode !== "manual";
+  ui.traceButton.disabled = !state.isAutoMode;
+  ui.manualButton.disabled = state.isAutoMode;
   ui.snapScaleCheckbox.disabled = false;
   ui.snapScaleCheckbox.checked = state.snapScaleLine;
   ui.manualButton.textContent = "Start manual tracing";
@@ -983,8 +878,8 @@ ui.fileInput.addEventListener("change", () => {
   if (file) loadFile(file);
   ui.fileInput.value = "";
 });
-ui.autoMode.addEventListener("click", () => setMode("auto"));
-ui.manualMode.addEventListener("click", () => setMode("manual"));
+ui.autoMode.addEventListener("click", () => setMode(true));
+ui.manualMode.addEventListener("click", () => setMode(false));
 ui.traceButton.addEventListener("click", () => void autoTrace());
 ui.editAutoButton.addEventListener("click", () => {
   if (!state.autoStrokes.length) return;
@@ -994,10 +889,7 @@ ui.editAutoButton.addEventListener("click", () => {
     canvas.style.cursor = "crosshair";
     setMessage("Drag a point to adjust the auto-traced path. Click elsewhere to pan.");
   } else {
-    state.autoEditMode = false;
-    state.draggedAutoPoint = null;
-    state.hoveredAutoPoint = null;
-    canvas.style.cursor = "";
+    stopAutoEditing();
     setMessage("Auto-trace edits saved.");
   }
   updateAutoEditControls();
@@ -1026,7 +918,7 @@ ui.manualButton.addEventListener("click", () => {
   }
   state.tracing = !state.tracing;
   ui.manualButton.textContent = state.tracing ? "Finish manual tracing" : "Start manual tracing";
-  ui.previewCaption.textContent = state.tracing ? "Drag to draw · wheel to zoom" : "Drag to pan · start tracing to draw";
+  ui.previewCaption.textContent = state.tracing ? "Drag to draw | wheel to zoom" : "Drag to pan | start tracing to draw";
   setStatus(state.tracing ? "Tracing" : "Trace paused");
   setMessage(state.tracing
     ? (state.manualLineMode ? "Click vertices to draw straight segments." : "Drag to draw freehand strokes.")
@@ -1091,10 +983,6 @@ ui.scaleLength.addEventListener("input", () => {
   invalidateBitstream();
   ui.scaleStatus.textContent = state.scaleLine ? (state.scaleMode ? "Adjust line" : "Set") : "Not set";
 });
-ui.rasterSensitivity.addEventListener("input", () => {
-  ui.rasterSensitivityValue.value = `${ui.rasterSensitivity.value}%`;
-  invalidateBitstream();
-});
 ui.connectButton.addEventListener("click", () => void connectSerial());
 ui.sendButton.addEventListener("click", () => void sendBitstream());
 ui.downloadButton.addEventListener("click", () => {
@@ -1105,7 +993,9 @@ ui.downloadButton.addEventListener("click", () => {
     setMessage(error instanceof Error ? error.message : "Could not encode points.", "error");
     return;
   }
-  const url = URL.createObjectURL(new Blob([encoded], { type: "application/octet-stream" }));
+  const blobBuffer = new ArrayBuffer(encoded.byteLength);
+  new Uint8Array(blobBuffer).set(encoded);
+  const url = URL.createObjectURL(new Blob([blobBuffer], { type: "application/octet-stream" }));
   const anchor = document.createElement("a");
   anchor.href = url;
   anchor.download = `${state.file?.name.replace(/\.[^.]+$/, "") ?? "drawing"}.bin`;
@@ -1177,7 +1067,7 @@ canvas.addEventListener("pointerdown", (event) => {
     setMessage("Scale set. Choose a trace mode to continue.");
     setStatus("Scale set");
   }
-  if (state.mode === "auto" && state.autoEditMode && !state.panning) {
+  if (state.isAutoMode && state.autoEditMode && !state.panning) {
     const nearest = nearestAutoPoint(point.x, point.y, v, 14);
     if (nearest) {
       state.hoveredAutoPoint = nearest;
@@ -1189,7 +1079,7 @@ canvas.addEventListener("pointerdown", (event) => {
       return;
     }
   }
-  if (state.mode === "manual" && state.tracing) {
+  if (!state.isAutoMode && state.tracing) {
     const source = fromScreen(point.x, point.y, v);
     if (state.manualLineMode) {
       const activeStroke = state.manualStrokes[state.manualStrokes.length - 1];
@@ -1240,7 +1130,7 @@ canvas.addEventListener("pointermove", (event) => {
     draw();
     return;
   }
-  if (state.mode === "auto" && state.autoEditMode && !state.panning) {
+  if (state.isAutoMode && state.autoEditMode && !state.panning) {
     const nearest = nearestAutoPoint(point.x, point.y, v, 14);
     if (
       nearest?.strokeIndex !== state.hoveredAutoPoint?.strokeIndex ||
@@ -1251,14 +1141,14 @@ canvas.addEventListener("pointermove", (event) => {
       draw();
     }
   }
-  if (state.mode === "manual" && state.tracing && state.manualLineMode) {
+  if (!state.isAutoMode && state.tracing && state.manualLineMode) {
     if (state.manualStrokeActive) {
       state.manualCursor = fromScreen(point.x, point.y, v);
       draw();
     }
     return;
   }
-  if (state.mode === "manual" && state.tracing && event.buttons && state.manualStrokes.length) {
+  if (!state.isAutoMode && state.tracing && event.buttons && state.manualStrokes.length) {
     const source = fromScreen(point.x, point.y, v);
     const stroke = state.manualStrokes[state.manualStrokes.length - 1];
     const last = stroke[stroke.length - 1];
@@ -1279,7 +1169,7 @@ canvas.addEventListener("pointerup", () => {
   state.draggedAutoPoint = null;
   state.panning = false;
   state.panOrigin = null;
-  if (state.mode === "auto" && state.autoEditMode) {
+  if (state.isAutoMode && state.autoEditMode) {
     canvas.style.cursor = state.hoveredAutoPoint ? "grab" : "crosshair";
   }
   updatePointSummary();
@@ -1289,7 +1179,7 @@ canvas.addEventListener("pointercancel", () => {
   state.draggedAutoPoint = null;
   state.panning = false;
   state.panOrigin = null;
-  if (state.mode === "auto" && state.autoEditMode) {
+  if (state.isAutoMode && state.autoEditMode) {
     canvas.style.cursor = state.hoveredAutoPoint ? "grab" : "crosshair";
   }
 });

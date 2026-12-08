@@ -19,7 +19,7 @@
     <aside class="panel workflow">
       <h1>Workflow</h1>
       <ol>
-        <li class="active" data-step="1"><span>1</span><div><b>Import</b><small>SVG | PNG | JPG</small></div></li>
+        <li class="active" data-step="1"><span>1</span><div><b>Import</b><small>SVG</small></div></li>
         <li data-step="2"><span>2</span><div><b>Trace mode</b><small>Auto or manual</small></div></li>
         <li data-step="3"><span>3</span><div><b>Scale</b><small>Known length</small></div></li>
         <li data-step="4"><span>4</span><div><b>Trace</b><small>Review paths</small></div></li>
@@ -50,8 +50,8 @@
         <canvas id="canvas" class="hidden"></canvas>
         <div class="empty" id="empty">
           <span class="upload-mark" aria-hidden="true">↑</span>
-          <button class="button primary" id="chooseFile">Import image</button>
-          <span class="formats">SVG | PNG | JPG | drop file here</span>
+          <button class="button primary" id="chooseFile">Import SVG</button>
+          <span class="formats">SVG | drop file here</span>
         </div>
       </div>
       <div class="preview-foot"><span id="imageInfo"></span></div>
@@ -78,11 +78,6 @@
           <span class="input-wrap"><input id="scaleLength" type="number" min="0.01" step="any" value="10" disabled><span>cm</span></span>
         </label>
         <div class="calibration"><span>Scale</span><b id="scaleStatus">Not set</b></div>
-        <div class="range-control hidden" id="rasterControls">
-          <label for="rasterSensitivity"><span>Raster sensitivity</span><output id="rasterSensitivityValue">50%</output></label>
-          <input id="rasterSensitivity" type="range" min="0" max="100" step="1" value="50" disabled>
-          <p class="hint">Higher sensitivity traces more color levels and boundaries.</p>
-        </div>
         <button class="button primary" id="traceButton" disabled>Auto-trace artwork</button>
         <button class="button secondary hidden" id="editAutoButton" disabled>Edit auto-trace path</button>
         <p class="hint hidden" id="autoEditHint">Drag a traced point to reshape the path. Click elsewhere to pan.</p>
@@ -119,6 +114,6 @@
     </aside>
   </main>
 
-  <input id="fileInput" type="file" accept=".svg,.png,.jpg,.jpeg,image/svg+xml,image/png,image/jpeg" hidden>
+  <input id="fileInput" type="file" accept=".svg,image/svg+xml" hidden>
 </body>
 </html>

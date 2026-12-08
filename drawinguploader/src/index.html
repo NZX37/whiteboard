@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drawing Uploader</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.bundle.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Drawing Uploader home">
+      <span>Drawing Uploader</span>
+    </a>
+    <span class="status" id="appStatus">Ready</span>
+  </header>
+
+  <main class="layout">
+    <aside class="panel workflow">
+      <h1>Workflow</h1>
+      <ol>
+        <li class="active" data-step="1"><span>1</span><div><b>Import</b><small>SVG | PNG | JPG</small></div></li>
+        <li data-step="2"><span>2</span><div><b>Trace mode</b><small>Auto or manual</small></div></li>
+        <li data-step="3"><span>3</span><div><b>Scale</b><small>Known length</small></div></li>
+        <li data-step="4"><span>4</span><div><b>Trace</b><small>Review paths</small></div></li>
+        <li data-step="5"><span>5</span><div><b>Send</b><small>ESP32 or file</small></div></li>
+      </ol>
+    </aside>
+
+    <section class="panel preview">
+      <div class="preview-head">
+        <div>
+          <h2 id="previewTitle">Preview</h2>
+          <p id="previewCaption"></p>
+        </div>
+        <div class="preview-tools">
+          <div class="zoom-tools">
+            <button class="tool-button" id="zoomOutButton" title="Zoom out" aria-label="Zoom out" disabled>−</button>
+            <button class="zoom-readout" id="zoomReadout" title="Fit image" disabled>100%</button>
+            <button class="tool-button" id="zoomInButton" title="Zoom in" aria-label="Zoom in" disabled>+</button>
+          </div>
+          <div class="transform-tools">
+          <button class="tool-button" id="rotateButton" title="Rotate 90°" aria-label="Rotate 90°" disabled>↻</button>
+          <button class="tool-button" id="flipXButton" title="Flip horizontal" aria-label="Flip horizontal" disabled>⇆</button>
+          <button class="tool-button" id="flipYButton" title="Flip vertical" aria-label="Flip vertical" disabled>⇅</button>
+          </div>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <canvas id="canvas" class="hidden"></canvas>
+        <div class="empty" id="empty">
+          <span class="upload-mark" aria-hidden="true">↑</span>
+          <button class="button primary" id="chooseFile">Import image</button>
+          <span class="formats">SVG | PNG | JPG | drop file here</span>
+        </div>
+      </div>
+      <div class="preview-foot"><span id="imageInfo"></span></div>
+    </section>
+
+    <aside class="panel controls">
+      <section>
+        <h2>Tracing method</h2>
+        <div class="mode-list">
+          <button class="mode selected" id="autoMode"><i></i><span><b>Auto trace</b><small>Generate outline paths from the image.</small></span></button>
+          <button class="mode" id="manualMode"><i></i><span><b>Manual trace</b><small>Draw paths over the image.</small></span></button>
+        </div>
+      </section>
+      <hr>
+      <section class="control-group">
+        <h2>Scale and trace</h2>
+        <button class="button secondary" id="scaleButton" disabled>Set scale line</button>
+        <label class="checkbox-option" title="Snap the scale line to 15° increments while adjusting it">
+          <input id="snapScaleCheckbox" type="checkbox" disabled>
+          <span>Snap 15°</span>
+        </label>
+        <label class="field">
+          <span>Known length</span>
+          <span class="input-wrap"><input id="scaleLength" type="number" min="0.01" step="any" value="10" disabled><span>cm</span></span>
+        </label>
+        <div class="calibration"><span>Scale</span><b id="scaleStatus">Not set</b></div>
+        <div class="range-control hidden" id="rasterControls">
+          <label for="rasterSensitivity"><span>Raster sensitivity</span><output id="rasterSensitivityValue">50%</output></label>
+          <input id="rasterSensitivity" type="range" min="0" max="100" step="1" value="50" disabled>
+          <p class="hint">Higher sensitivity traces more color levels and boundaries.</p>
+        </div>
+        <button class="button primary" id="traceButton" disabled>Auto-trace artwork</button>
+        <button class="button secondary hidden" id="editAutoButton" disabled>Edit auto-trace path</button>
+        <p class="hint hidden" id="autoEditHint">Drag a traced point to reshape the path. Click elsewhere to pan.</p>
+        <button class="button secondary hidden" id="manualButton" disabled>Start manual tracing</button>
+        <div class="manual-tools hidden" id="manualTools">
+          <label class="checkbox-option">
+            <input id="straightLineCheckbox" type="checkbox" checked disabled>
+            <span>Straight-line tool</span>
+          </label>
+          <div class="manual-actions">
+            <button class="button secondary" id="undoManualButton" disabled>Undo point</button>
+            <button class="button secondary" id="finishManualPathButton" disabled>Finish path</button>
+          </div>
+          <p class="hint" id="manualHint">Click vertices to draw straight segments.</p>
+        </div>
+      </section>
+      <hr>
+      <section>
+        <h2>Point stream</h2>
+        <div class="data-row"><span>Points</span><b id="pointCount">—</b></div>
+        <div class="data-row"><span>Size</span><b id="streamSize">—</b></div>
+        <div class="data-row"><span>Step range</span><b>-4096 to +4095 mm / axis</b></div>
+        <p class="hint">ΔX: signed 13 bits | ΔY: signed 13 bits | pen: 1 bit | 1 mm per unit</p>
+      </section>
+      <hr>
+      <section class="control-group">
+        <h2>Send to ESP32</h2>
+        <button class="button secondary" id="connectButton" disabled>Connect serial device</button>
+        <button class="button primary" id="sendButton" disabled>Send bitstream</button>
+        <button class="button quiet" id="downloadButton" disabled>Download .bin</button>
+        <p class="message" id="message"></p>
+        <div class="progress"><span id="progressBar"></span></div>
+      </section>
+    </aside>
+  </main>
+
+  <input id="fileInput" type="file" accept=".svg,.png,.jpg,.jpeg,image/svg+xml,image/png,image/jpeg" hidden>
+</body>
+</html>

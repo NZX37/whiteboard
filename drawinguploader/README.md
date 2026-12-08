@@ -1,4 +1,4 @@
-# Linework
+# Drawing Uploader
 
 Static drawing uploader for tracing SVG, PNG, and JPG artwork, setting a scale, and preparing a 27-bit point stream for an ESP32.
 

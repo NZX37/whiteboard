@@ -137,15 +137,13 @@ button:disabled {
   color: var(--text);
 }
 
-.workflow b,
-.mode b {
+.workflow b {
   display: block;
   font-size: 11px;
   font-weight: 620;
 }
 
-.workflow small,
-.mode small {
+.workflow small {
   display: block;
   margin-top: 4px;
   color: var(--muted);
@@ -308,39 +306,6 @@ button:disabled {
   border-top: 1px solid var(--line);
 }
 
-.mode-list {
-  display: grid;
-  gap: 7px;
-}
-
-.mode {
-  display: flex;
-  width: 100%;
-  padding: 9px;
-  align-items: flex-start;
-  gap: 9px;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  text-align: left;
-}
-
-.mode.selected {
-  outline: 1px solid var(--line);
-}
-
-.mode i {
-  width: 14px;
-  height: 14px;
-  margin-top: 1px;
-  flex: none;
-  border: 1px solid var(--line);
-}
-
-.mode.selected i {
-  border: 4px solid var(--accent);
-  background: var(--accent);
-}
-
 .button {
   padding: 9px 10px;
   font-size: 11px;
@@ -393,19 +358,6 @@ button:disabled {
 
 .checkbox-option input:disabled {
   cursor: default;
-}
-
-.manual-tools {
-  display: grid;
-  gap: 7px;
-  padding: 8px;
-  border: 1px solid var(--line);
-}
-
-.manual-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 7px;
 }
 
 .range-control {

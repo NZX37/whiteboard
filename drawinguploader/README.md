@@ -24,8 +24,8 @@ The build copies the static page and stylesheet into `dist/` and bundles the bro
 ## Use
 
 1. Import an SVG using the file picker or drag-and-drop. For raster artwork, trace it in external software and export it as SVG first.
-2. Select auto trace or manual trace.
-3. Set a known length by positioning the scale line and entering its length in centimeters.
+2. Set a known length by positioning the scale line and entering its length in centimeters.
+3. Auto-trace the SVG and edit the traced path if needed.
 4. Send the bitstream over Web Serial or download the `.bin` file. The stream is prepared automatically.
 
 ## Binary format

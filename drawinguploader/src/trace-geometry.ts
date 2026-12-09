@@ -1,6 +1,14 @@
 import { LineCollection, linemerge, linesort } from "vpype-js";
 
-export function normalizeStrokeLayers(layers, width, height) {
+export type StrokePoint = { x: number; y: number; pen: boolean };
+export type Stroke = StrokePoint[];
+export type StrokeLayer = Stroke[];
+
+export function normalizeStrokeLayers(
+  layers: StrokeLayer[],
+  width: number,
+  height: number
+): StrokeLayer[] {
   let minX = Infinity;
   let maxX = -Infinity;
   let minY = Infinity;
@@ -25,15 +33,18 @@ export function normalizeStrokeLayers(layers, width, height) {
   }))));
 }
 
-export function mergeAndSortStrokeLayers(layers, tolerancePixels) {
+export function mergeAndSortStrokeLayers(
+  layers: StrokeLayer[],
+  tolerancePixels: number
+): Stroke[] {
   if (!Number.isFinite(tolerancePixels) || tolerancePixels < 0) {
     throw new RangeError("Merge tolerance must be a non-negative pixel distance.");
   }
 
-  const strokes = [];
+  const strokes: Stroke[] = [];
   for (const layer of layers) {
     const lines = layer.map((stroke) => {
-      const coordinates = [];
+      const coordinates: number[] = [];
       for (const point of stroke) coordinates.push(point.x, point.y);
       return coordinates;
     });
@@ -43,7 +54,7 @@ export function mergeAndSortStrokeLayers(layers, tolerancePixels) {
 
     for (const line of collection.lines) {
       if (line.length < 4) continue;
-      const stroke = [];
+      const stroke: Stroke = [];
       for (let index = 0; index < line.length; index += 2) {
         stroke.push({ x: line[index], y: line[index + 1], pen: index > 0 });
       }

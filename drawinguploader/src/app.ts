@@ -1,10 +1,14 @@
 import { convertLength, readMultilayerSvg, textLine } from "vpype-js";
 import { loadFont } from "vpype-js/fonts";
-import { mergeAndSortStrokeLayers, normalizeStrokeLayers } from "./trace-geometry.js";
+import {
+  mergeAndSortStrokeLayers,
+  normalizeStrokeLayers,
+  type Stroke,
+  type StrokeLayer,
+  type StrokePoint
+} from "./trace-geometry.ts";
 
-type Point = { x: number; y: number; pen: boolean };
-type Stroke = Point[];
-type StrokeLayer = Stroke[];
+type Point = StrokePoint;
 type AutoPointRef = { strokeIndex: number; pointIndex: number };
 type ScaleCalibration = { pixelsPerMm: number };
 const SCALE_HANDLE_HIT_RADIUS = 22;

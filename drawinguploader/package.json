@@ -4,7 +4,7 @@
   "description": "",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test scripts/test-trace-geometry.mjs"
+    "test": "node --experimental-strip-types --test scripts/test-trace-geometry.mjs"
   },
   "keywords": [],
   "author": "",

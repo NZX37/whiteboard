@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { convertLength, readMultilayerSvg, textLine } from "vpype-js";
 import { loadFont } from "vpype-js/fonts";
-import { mergeAndSortStrokeLayers, normalizeStrokeLayers } from "../src/trace-geometry.js";
+import { mergeAndSortStrokeLayers, normalizeStrokeLayers } from "../src/trace-geometry.ts";
 
 const font = await loadFont("futural");
 const svgWidth = 645.86462;

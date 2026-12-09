@@ -1,4 +1,4 @@
-import { convertLength, linesort, readMultilayerSvg } from "vpype-js";
+import { convertLength, linemerge, linesort, readMultilayerSvg } from "vpype-js";
 
 type Point = { x: number; y: number; pen: boolean };
 type Stroke = Point[];
@@ -398,7 +398,7 @@ function resetAutoTraceEdits(): void {
 }
 
 function resetImageState(): void {
-  state.autoTraceGeneration++;
+  state.autoTraceGeneration += 1;
   Object.assign(state, {
     autoStrokes: [],
     autoTracePixelsPerMm: null,
@@ -433,6 +433,10 @@ function updatePointSummary(): void {
   const count = strokes.reduce((total, stroke) => total + stroke.length, 0);
   ui.pointCount.textContent = count ? count.toLocaleString() : "—";
   ui.streamSize.textContent = count ? `${Math.ceil(count * 27 / 8)} bytes` : "—";
+}
+
+function isCurrentTrace(generation: number): boolean {
+  return generation === state.autoTraceGeneration;
 }
 
 function loadFile(file: File): void {
@@ -486,6 +490,7 @@ function svgToStrokes(svg: string): Stroke[] {
   const doc = readMultilayerSvg(svg, convertLength("1mm"));
   const strokes: Stroke[] = [];
   for (const [, layer] of doc.layers) {
+    linemerge(layer, { tolerance: convertLength("1mm") });
     linesort(layer, { twoOpt: true });
     for (const line of layer.lines) {
       if (line.length < 4) continue;
@@ -518,7 +523,8 @@ async function autoTrace(): Promise<void> {
     return;
   }
   const file = state.file;
-  const traceGeneration = ++state.autoTraceGeneration;
+  state.autoTraceGeneration++;
+  const traceGeneration = state.autoTraceGeneration;
   state.autoTracing = true;
   state.scaleMode = false;
   ui.scaleStatus.textContent = "Set";
@@ -531,7 +537,7 @@ async function autoTrace(): Promise<void> {
   invalidateBitstream();
   try {
     const strokes = await traceFile(file);
-    if (traceGeneration !== state.autoTraceGeneration) return;
+    if (!isCurrentTrace(traceGeneration)) return;
     state.autoStrokes = strokes;
     resetAutoTraceEdits();
     if (!state.autoStrokes.length) throw new Error("No paths were found in this image.");
@@ -546,12 +552,12 @@ async function autoTrace(): Promise<void> {
     updatePointSummary();
     draw();
   } catch (error) {
-    if (traceGeneration !== state.autoTraceGeneration) return;
+    if (!isCurrentTrace(traceGeneration)) return;
     setMessage(error instanceof Error ? error.message : "Could not trace this image.", "error");
     setStatus("Trace failed");
     ui.progressBar.style.width = "0";
   } finally {
-    if (traceGeneration === state.autoTraceGeneration) {
+    if (isCurrentTrace(traceGeneration)) {
       state.autoTracing = false;
       ui.traceButton.disabled = !state.file;
     }

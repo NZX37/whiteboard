@@ -1,9 +1,13 @@
-import { convertLength, linemerge, linesort, readMultilayerSvg } from "vpype-js";
+import { convertLength, readMultilayerSvg, textLine } from "vpype-js";
+import { loadFont } from "vpype-js/fonts";
+import { mergeAndSortStrokeLayers, normalizeStrokeLayers } from "./trace-geometry.js";
 
 type Point = { x: number; y: number; pen: boolean };
 type Stroke = Point[];
+type StrokeLayer = Stroke[];
 type AutoPointRef = { strokeIndex: number; pointIndex: number };
 type ScaleCalibration = { pixelsPerMm: number };
+const SCALE_HANDLE_HIT_RADIUS = 22;
 type SerialWriter = { write(data: Uint8Array): Promise<void>; releaseLock(): void };
 type SerialPort = {
   open(options: { baudRate: number }): Promise<void>;
@@ -193,29 +197,8 @@ function fromScreen(x: number, y: number, v: ReturnType<typeof view>): { x: numb
   return { x: tx, y: ty };
 }
 
-function normalizedAutoStrokes(): Stroke[] {
-  const points = state.autoStrokes.flat();
-  if (!points.length) return [];
-  let minX = Infinity;
-  let maxX = -Infinity;
-  let minY = Infinity;
-  let maxY = -Infinity;
-  for (const point of points) {
-    minX = Math.min(minX, point.x);
-    maxX = Math.max(maxX, point.x);
-    minY = Math.min(minY, point.y);
-    maxY = Math.max(maxY, point.y);
-  }
-  const size = imageSize();
-  return state.autoStrokes.map((stroke) => stroke.map((point) => ({
-    x: maxX === minX ? 0 : (point.x - minX) / (maxX - minX) * size.width,
-    y: maxY === minY ? 0 : (point.y - minY) / (maxY - minY) * size.height,
-    pen: point.pen
-  })));
-}
-
 function visibleStrokes(): Stroke[] {
-  return state.autoEditStrokes ?? normalizedAutoStrokes();
+  return state.autoEditStrokes ?? state.autoStrokes;
 }
 
 function nearestAutoPoint(
@@ -486,12 +469,246 @@ function loadFile(file: File): void {
   image.src = url;
 }
 
-function svgToStrokes(svg: string): Stroke[] {
-  const doc = readMultilayerSvg(svg, convertLength("1mm"));
-  const strokes: Stroke[] = [];
+type SvgTextStyle = { fontSize: number; anchor: "start" | "middle" | "end"; letterSpacing: number };
+type SvgTextChunk = { anchor: SvgTextStyle["anchor"]; width: number };
+type SvgTextRun = {
+  text: string;
+  x: number;
+  y: number;
+  style: SvgTextStyle;
+  chunkIndex: number;
+  parent: Element;
+};
+type SvgTextCursor = { x: number; y: number; chunkIndex: number; anchor: SvgTextStyle["anchor"] };
+
+const SVG_LENGTH_RE = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*([a-z%]*)$/i;
+const SVG_POSITION_SEPARATOR_RE = /[\s,]+/;
+const SVG_TEXT_WHITESPACE_RE = /[\t\n\r ]+/g;
+const SVG_TEXT_ANCHOR_RE = /^(start|middle|end)$/;
+const SVG_TEXT_DEFAULT_STYLE: SvgTextStyle = { fontSize: 16, anchor: "start", letterSpacing: 0 };
+// futural glyphs use y=9 as the baseline in font coordinates.
+const HERSHEY_FUTURAL_BASELINE = 10;
+
+function parseSvgTextLength(value: string, fontSize: number, allowPercentage = false): number {
+  const match = SVG_LENGTH_RE.exec(value.trim());
+  if (!match) throw new Error(`Unsupported SVG text length: ${value}`);
+  const amount = Number(match[1]);
+  if (!Number.isFinite(amount)) throw new Error(`Invalid SVG text length: ${value}`);
+  const unit = match[2].toLowerCase();
+  switch (unit) {
+    case "":
+    case "px":
+      return amount;
+    case "em":
+      return amount * fontSize;
+    case "ex":
+      return amount * fontSize * 0.5;
+    case "%":
+      if (allowPercentage) return amount * fontSize / 100;
+      throw new Error(`Percentage SVG text positions are not supported: ${value}`);
+    case "in":
+    case "cm":
+    case "mm":
+    case "pt":
+    case "pc":
+      return convertLength(value);
+    default:
+      throw new Error(`Unsupported SVG text length unit: ${unit}`);
+  }
+}
+
+function svgTextStyle(element: Element, inherited: SvgTextStyle): SvgTextStyle {
+  const declarations = new Map<string, string>();
+  const styleAttribute = element.getAttribute("style");
+  if (styleAttribute) {
+    for (const declaration of styleAttribute.split(";")) {
+      const separatorIndex = declaration.indexOf(":");
+      if (separatorIndex >= 0) {
+        declarations.set(
+          declaration.slice(0, separatorIndex).trim(),
+          declaration.slice(separatorIndex + 1).trim()
+        );
+      }
+    }
+  }
+  const property = (name: string): string | null =>
+    declarations.get(name) ?? element.getAttribute(name);
+  const fontSizeValue = property("font-size");
+  let fontSize = inherited.fontSize;
+  if (fontSizeValue && fontSizeValue !== "inherit") {
+    if (fontSizeValue === "larger") fontSize *= 1.2;
+    else if (fontSizeValue === "smaller") fontSize *= 0.8;
+    else fontSize = parseSvgTextLength(fontSizeValue, inherited.fontSize, true);
+  }
+  if (!Number.isFinite(fontSize) || fontSize < 0) {
+    throw new Error(`Invalid SVG text font size: ${fontSizeValue}`);
+  }
+  const anchorValue = property("text-anchor")?.trim();
+  let anchor = inherited.anchor;
+  if (anchorValue && anchorValue !== "inherit") {
+    if (!SVG_TEXT_ANCHOR_RE.test(anchorValue)) {
+      throw new Error(`Unsupported SVG text-anchor value: ${anchorValue}`);
+    }
+    anchor = anchorValue as SvgTextStyle["anchor"];
+  }
+  const letterSpacingValue = property("letter-spacing");
+  const letterSpacing = !letterSpacingValue || letterSpacingValue === "normal" || letterSpacingValue === "inherit"
+    ? inherited.letterSpacing
+    : parseSvgTextLength(letterSpacingValue, fontSize, true);
+  if (!Number.isFinite(letterSpacing)) {
+    throw new Error(`Invalid SVG letter spacing: ${letterSpacingValue}`);
+  }
+  return { fontSize, anchor, letterSpacing };
+}
+
+function applySvgTextPosition(element: Element, cursor: SvgTextCursor, style: SvgTextStyle): boolean {
+  let startsTextChunk = false;
+  for (const name of ["x", "y", "dx", "dy"]) {
+    const value = element.getAttribute(name);
+    if (!value) continue;
+    const values = value.trim().split(SVG_POSITION_SEPARATOR_RE).filter(Boolean);
+    if (values.length > 1) {
+      throw new Error(`Per-character SVG text positions are not supported (${name}).`);
+    }
+    const firstValue = values[0];
+    if (!firstValue) continue;
+    const amount = parseSvgTextLength(firstValue, style.fontSize);
+    if (name === "x") {
+      cursor.x = amount;
+      startsTextChunk = true;
+    } else if (name === "y") {
+      cursor.y = amount;
+      startsTextChunk = true;
+    } else if (name === "dx") cursor.x += amount;
+    else cursor.y += amount;
+  }
+  return startsTextChunk;
+}
+
+function svgTextRunWidth(text: string, style: SvgTextStyle, font: Awaited<ReturnType<typeof loadFont>>): number {
+  if (style.fontSize === 0) return 0;
+  const scale = style.fontSize / font.maxHeight;
+  const spacing = style.letterSpacing / scale;
+  let width = 0;
+  for (const character of text) {
+    const glyph = font.glyphs[character.charCodeAt(0) - 32];
+    if (glyph) width += glyph.rt - glyph.lt + spacing;
+  }
+  return width * scale;
+}
+
+function copySvgAttributes(source: Element, target: Element): void {
+  for (const attribute of Array.from(source.attributes)) {
+    if (attribute.namespaceURI) target.setAttributeNS(attribute.namespaceURI, attribute.name, attribute.value);
+    else target.setAttribute(attribute.name, attribute.value);
+  }
+}
+
+function hersheyTextSvg(
+  parsedSvg: Document,
+  font: Awaited<ReturnType<typeof loadFont>>
+): string {
+  const textElements = Array.from(parsedSvg.getElementsByTagNameNS("*", "text"));
+  const namespace = parsedSvg.documentElement.namespaceURI ?? "http://www.w3.org/2000/svg";
+
+  for (const textElement of textElements) {
+    if (!textElement.parentNode) continue;
+    const ancestry: Element[] = [];
+    for (let ancestor = textElement.parentElement; ancestor; ancestor = ancestor.parentElement) {
+      ancestry.unshift(ancestor);
+    }
+    let inheritedStyle = SVG_TEXT_DEFAULT_STYLE;
+    for (const ancestor of ancestry) inheritedStyle = svgTextStyle(ancestor, inheritedStyle);
+
+    const runs: SvgTextRun[] = [];
+    const chunks: SvgTextChunk[] = [];
+    const cursor: SvgTextCursor = { x: 0, y: 0, chunkIndex: -1, anchor: "start" };
+    const output = parsedSvg.createElementNS(namespace, "g");
+    copySvgAttributes(textElement, output);
+
+    const beginChunk = (anchor: SvgTextStyle["anchor"]): void => {
+      chunks.push({ anchor, width: 0 });
+      cursor.chunkIndex = chunks.length - 1;
+      cursor.anchor = anchor;
+    };
+
+    const visit = (element: Element, parent: Element, parentStyle: SvgTextStyle, isTextRoot = false): void => {
+      if (element.hasAttribute("textLength") || element.hasAttribute("lengthAdjust") || element.hasAttribute("rotate")) {
+        throw new Error("SVG textLength, lengthAdjust, and rotate attributes are not supported.");
+      }
+      const style = svgTextStyle(element, parentStyle);
+      const group = isTextRoot ? parent : parsedSvg.createElementNS(namespace, "g");
+      if (!isTextRoot) {
+        copySvgAttributes(element, group);
+        parent.appendChild(group);
+      }
+      const startsTextChunk = applySvgTextPosition(element, cursor, style);
+      if (startsTextChunk || cursor.chunkIndex < 0 || cursor.anchor !== style.anchor) beginChunk(style.anchor);
+
+      for (const child of Array.from(element.childNodes)) {
+        if (child.nodeType === Node.TEXT_NODE) {
+          let text = (child.nodeValue ?? "").replace(SVG_TEXT_WHITESPACE_RE, " ");
+          if (!runs.length) text = text.replace(/^ /, "");
+          if (!text) continue;
+          for (const character of text) {
+            if (character.charCodeAt(0) > 127) {
+              const codePoint = character.codePointAt(0)?.toString(16).toUpperCase().padStart(4, "0");
+              throw new Error(`SVG text contains a character unsupported by Hershey Simplex (U+${codePoint}).`);
+            }
+          }
+          if (cursor.chunkIndex < 0 || cursor.anchor !== style.anchor) beginChunk(style.anchor);
+          const width = svgTextRunWidth(text, style, font);
+          runs.push({ text, x: cursor.x, y: cursor.y, style, chunkIndex: cursor.chunkIndex, parent: group });
+          chunks[cursor.chunkIndex].width += width;
+          cursor.x += width;
+        } else if (child instanceof Element) {
+          if (child.localName !== "tspan") {
+            throw new Error(`SVG <${child.localName}> inside text is not supported.`);
+          }
+          visit(child, group, style);
+        }
+      }
+    };
+
+    visit(textElement, output, inheritedStyle, true);
+    for (const run of runs) {
+      const chunk = chunks[run.chunkIndex];
+      if (run.style.fontSize === 0) continue;
+      const anchorOffset = chunk.anchor === "middle"
+        ? chunk.width / 2
+        : chunk.anchor === "end" ? chunk.width : 0;
+      const lineCollection = textLine(run.text, font, {
+        size: run.style.fontSize,
+        spacing: run.style.letterSpacing / (run.style.fontSize / font.maxHeight)
+      });
+      const baselineOffset = HERSHEY_FUTURAL_BASELINE * run.style.fontSize / font.maxHeight;
+      for (const line of lineCollection.lines) {
+        const points: string[] = [];
+        for (let index = 0; index < line.length; index += 2) {
+          points.push(`${run.x - anchorOffset + line[index]},${run.y - baselineOffset + line[index + 1]}`);
+        }
+        const polyline = parsedSvg.createElementNS(namespace, "polyline");
+        polyline.setAttribute("points", points.join(" "));
+        run.parent.appendChild(polyline);
+      }
+    }
+    textElement.parentNode.replaceChild(output, textElement);
+  }
+  return new XMLSerializer().serializeToString(parsedSvg);
+}
+
+async function svgToStrokeLayers(svg: string): Promise<StrokeLayer[]> {
+  const parsedSvg = new DOMParser().parseFromString(svg, "image/svg+xml");
+  if (parsedSvg.getElementsByTagName("parsererror").length > 0) {
+    throw new Error("The SVG could not be parsed.");
+  }
+  const svgWithStrokes = parsedSvg.getElementsByTagNameNS("*", "text").length > 0
+    ? hersheyTextSvg(parsedSvg, await loadFont("futural"))
+    : svg;
+  const doc = readMultilayerSvg(svgWithStrokes, convertLength("1mm"));
+  const strokeLayers: StrokeLayer[] = [];
   for (const [, layer] of doc.layers) {
-    linemerge(layer, { tolerance: convertLength("1mm") });
-    linesort(layer, { twoOpt: true });
+    const strokes: Stroke[] = [];
     for (const line of layer.lines) {
       if (line.length < 4) continue;
       const stroke: Stroke = [];
@@ -500,12 +717,13 @@ function svgToStrokes(svg: string): Stroke[] {
       }
       strokes.push(stroke);
     }
+    if (strokes.length) strokeLayers.push(strokes);
   }
-  return strokes;
+  return strokeLayers;
 }
 
-async function traceFile(file: File): Promise<Stroke[]> {
-  return svgToStrokes(await file.text());
+async function traceFile(file: File): Promise<StrokeLayer[]> {
+  return svgToStrokeLayers(await file.text());
 }
 
 async function autoTrace(): Promise<void> {
@@ -536,9 +754,11 @@ async function autoTrace(): Promise<void> {
   state.autoTracePixelsPerMm = null;
   invalidateBitstream();
   try {
-    const strokes = await traceFile(file);
+    const strokeLayers = await traceFile(file);
     if (!isCurrentTrace(traceGeneration)) return;
-    state.autoStrokes = strokes;
+    const size = imageSize();
+    const normalizedLayers = normalizeStrokeLayers(strokeLayers, size.width, size.height);
+    state.autoStrokes = mergeAndSortStrokeLayers(normalizedLayers, calibration.pixelsPerMm);
     resetAutoTraceEdits();
     if (!state.autoStrokes.length) throw new Error("No paths were found in this image.");
     state.autoTracePixelsPerMm = calibration.pixelsPerMm;
@@ -673,6 +893,8 @@ function setScaleLine(): void {
     b: { x: size.width * 0.78, y: size.height * 0.5 }
   };
   state.scaleMode = true;
+  state.hoveredAutoPoint = null;
+  canvas.style.cursor = "";
   invalidateBitstream();
   ui.traceButton.disabled = !state.file;
   ui.snapScaleCheckbox.disabled = false;
@@ -754,7 +976,7 @@ ui.traceButton.addEventListener("click", () => void autoTrace());
 ui.editAutoButton.addEventListener("click", () => {
   if (!state.autoStrokes.length) return;
   if (!state.autoEditMode) {
-    state.autoEditStrokes ??= normalizedAutoStrokes().map((stroke) => stroke.map((point) => ({ ...point })));
+    state.autoEditStrokes ??= state.autoStrokes.map((stroke) => stroke.map((point) => ({ ...point })));
     state.autoEditMode = true;
     canvas.style.cursor = "crosshair";
     setMessage("Drag a point to adjust the auto-traced path. Click elsewhere to pan.");
@@ -851,23 +1073,26 @@ canvas.addEventListener("pointerdown", (event) => {
   const rect = canvas.getBoundingClientRect();
   const point = { x: event.clientX - rect.left, y: event.clientY - rect.top };
   const v = view();
-  if (state.scaleMode && state.scaleLine) {
+  const isAdjustingScale = state.scaleMode && state.scaleLine !== null;
+  if (state.scaleLine) {
     const a = toScreen(state.scaleLine.a.x, state.scaleLine.a.y, v);
     const b = toScreen(state.scaleLine.b.x, state.scaleLine.b.y, v);
     const da = Math.hypot(a.x - point.x, a.y - point.y);
     const db = Math.hypot(b.x - point.x, b.y - point.y);
-    if (Math.min(da, db) < 22) {
+    if (Math.min(da, db) <= SCALE_HANDLE_HIT_RADIUS) {
       state.draggedHandle = da < db ? "a" : "b";
       canvas.setPointerCapture(event.pointerId);
       event.preventDefault();
       return;
     }
+  }
+  if (isAdjustingScale && state.scaleLine) {
     state.scaleMode = false;
     ui.scaleStatus.textContent = "Set";
     setMessage("Scale set. Run auto-trace when ready.");
     setStatus("Scale set");
   }
-  if (state.autoEditMode && !state.panning) {
+  if (state.autoEditMode && !state.panning && !isAdjustingScale) {
     const nearest = nearestAutoPoint(point.x, point.y, v, 14);
     if (nearest) {
       state.hoveredAutoPoint = nearest;
@@ -906,7 +1131,7 @@ canvas.addEventListener("pointermove", (event) => {
     draw();
     return;
   }
-  if (state.autoEditMode && !state.panning) {
+  if (state.autoEditMode && !state.panning && !state.scaleMode) {
     const nearest = nearestAutoPoint(point.x, point.y, v, 14);
     if (
       nearest?.strokeIndex !== state.hoveredAutoPoint?.strokeIndex ||

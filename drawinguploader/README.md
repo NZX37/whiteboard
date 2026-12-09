@@ -28,6 +28,10 @@ The build copies the static page and stylesheet into `dist/` and bundles the bro
 3. Auto-trace the SVG and edit the traced path if needed.
 4. Send the bitstream over Web Serial or download the `.bin` file. The stream is prepared automatically.
 
+SVG `<text>` and nested `<tspan>` content is converted to single-stroke Hershey Simplex (`futural`) geometry before tracing. Font size, SVG-baseline x/y and dx/dy positioning, text anchors, and inherited SVG transforms are preserved. External CSS, `<textPath>`, per-character position lists, percentage positions, `textLength`, per-character rotation, and characters outside the bundled font's range are not supported. Unsupported text produces an error instead of being silently omitted.
+
+Nearby path endpoints are merged with a 1 mm tolerance measured in calibrated drawing space, after coordinates are normalized to the SVG preview.
+
 ## Binary format
 
 The `.bin` file is a headerless stream of 27-bit point records. Each record contains, in order:

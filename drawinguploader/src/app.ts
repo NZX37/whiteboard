@@ -139,7 +139,13 @@ function transformedSize(width: number, height: number): { width: number; height
     : { width: height, height: width };
 }
 
-function view(): { width: number; height: number; scale: number; image: { width: number; height: number }; transformed: { width: number; height: number } } {
+function view(): { 
+  width: number; 
+  height: number; 
+  scale: number; 
+  image: { width: number; height: number }; 
+  transformed: { width: number; height: number } 
+} {
   const rect = byId("stage").getBoundingClientRect();
   const image = imageSize();
   const transformed = transformedSize(image.width, image.height);

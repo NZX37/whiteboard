@@ -1,4 +1,5 @@
 import { convertLength, readMultilayerSvg, textLine } from "vpype-js";
+import { connectESP32, sendToESP32 } from "./esp32.ts";
 import { loadFont } from "vpype-js/fonts";
 import {
   mergeAndSortStrokeLayers,
@@ -12,12 +13,6 @@ type Point = StrokePoint;
 type AutoPointRef = { strokeIndex: number; pointIndex: number };
 type ScaleCalibration = { pixelsPerMm: number };
 const SCALE_HANDLE_HIT_RADIUS = 22;
-type SerialWriter = { write(data: Uint8Array): Promise<void>; releaseLock(): void };
-type SerialPort = {
-  open(options: { baudRate: number }): Promise<void>;
-  writable: { getWriter(): SerialWriter } | null;
-};
-type SerialApi = { requestPort(): Promise<SerialPort> };
 
 function byId<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
@@ -84,7 +79,6 @@ const state: {
   snapScaleLine: boolean;
   draggedHandle: "a" | "b" | null;
   encoded: Uint8Array | null;
-  port: SerialPort | null;
 } = {
   file: null,
   image: null,
@@ -109,8 +103,7 @@ const state: {
   scaleMode: false,
   snapScaleLine: false,
   draggedHandle: null,
-  encoded: null,
-  port: null
+  encoded: null
 };
 
 function setMessage(text: string, kind = ""): void {
@@ -455,7 +448,7 @@ function loadFile(file: File): void {
     ui.scaleLength.disabled = false;
     ui.scaleStatus.textContent = "Not set";
     updateAutoEditControls();
-    ui.connectButton.disabled = !("serial" in navigator);
+    ui.connectButton.disabled = false;
     ui.imageInfo.textContent = `${file.name} | ${image.naturalWidth} × ${image.naturalHeight} px`;
     ui.previewTitle.textContent = "Artwork";
     ui.previewCaption.textContent = "Drag to pan | wheel to zoom";
@@ -876,7 +869,7 @@ function encode(): Uint8Array {
   ui.pointCount.textContent = points.length.toLocaleString();
   ui.streamSize.textContent = `${bytes.length} bytes`;
   ui.scaleStatus.textContent = `${knownLengthLabel()} cm`;
-  ui.connectButton.disabled = !("serial" in navigator);
+  ui.connectButton.disabled = false;
   ui.sendButton.disabled = false;
   ui.downloadButton.disabled = false;
   ui.progressBar.style.width = "100%";
@@ -928,18 +921,14 @@ function snapEndpointTo15Degrees(
   };
 }
 
-async function connectSerial(): Promise<void> {
-  const serial = (navigator as Navigator & { serial?: SerialApi }).serial;
-  if (!serial) {
-    setMessage("Web Serial is unavailable in this browser. Download the .bin instead.", "error");
-    return;
-  }
+async function connectToESP32(): Promise<void> {
   try {
-    state.port = await serial.requestPort();
-    await state.port.open({ baudRate: 115200 });
-    setMessage("ESP32 connected at 115200 baud.", "success");
+    await connectESP32();
+    setMessage("Connected to ESP32 over Wi-Fi.", "success");
+    setStatus("Connected");
   } catch (error) {
-    if (error instanceof Error && error.name !== "NotFoundError") setMessage(error.message, "error");
+    setMessage(error instanceof Error ? error.message : "Could not connect to ESP32.", "error");
+    setStatus("Disconnected");
   }
 }
 
@@ -952,21 +941,20 @@ async function sendBitstream(): Promise<void> {
       return;
     }
   }
-  const writable = state.port?.writable;
-  if (!writable || !state.encoded) {
-    setMessage("Connect an ESP32 before sending.", "error");
-    return;
-  }
-  const writer = writable.getWriter();
+  if (!state.encoded) return;
+
+  ui.sendButton.disabled = true;
+  setStatus("Sending");
+  setMessage("Uploading drawing to ESP32…");
   try {
-    await writer.write(state.encoded);
-    setMessage("Bitstream sent.", "success");
+    await sendToESP32(state.encoded);
+    setMessage("Drawing uploaded.", "success");
     setStatus("Sent");
   } catch (error) {
-    setMessage(error instanceof Error ? error.message : "Serial upload failed.", "error");
+    setMessage(error instanceof Error ? error.message : "Wi-Fi upload failed.", "error");
     setStatus("Send failed");
   } finally {
-    writer.releaseLock();
+    ui.sendButton.disabled = false;
   }
 }
 
@@ -1009,7 +997,7 @@ ui.scaleLength.addEventListener("input", () => {
   invalidateBitstream();
   ui.scaleStatus.textContent = state.scaleLine ? (state.scaleMode ? "Adjust line" : "Set") : "Not set";
 });
-ui.connectButton.addEventListener("click", () => void connectSerial());
+ui.connectButton.addEventListener("click", () => void connectToESP32());
 ui.sendButton.addEventListener("click", () => void sendBitstream());
 ui.downloadButton.addEventListener("click", () => {
   let encoded: Uint8Array;

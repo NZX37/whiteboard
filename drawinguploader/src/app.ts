@@ -744,6 +744,7 @@ ui.flipYButton.addEventListener("click", () => {
   invalidateBitstream();
   draw();
 });
+
 function zoomAt(factor: number, x: number, y: number): void {
   if (!state.image) return;
   const before = view();

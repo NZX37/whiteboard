@@ -1,10 +1,11 @@
 #include <lvgl.h>
 #include "lgfx_config.hpp"
+#include "navigation.hpp"
 
-#define TFT_HOR_RES 320
-#define TFT_VER_RES 240
+constexpr int TFT_HOR_RES = 320;
+constexpr int TFT_VER_RES = 240;
 
-#define DRAW_BUF_SIZE (TFT_HOR_RES * 20 * sizeof(lv_color_t))
+constexpr size_t DRAW_BUF_SIZE = TFT_HOR_RES * 20 * sizeof(lv_color_t);
 
 static uint32_t draw_buf[DRAW_BUF_SIZE / 4];
 
@@ -62,15 +63,15 @@ void setup() {
     LV_DISPLAY_RENDER_MODE_PARTIAL
   );
 
-  // Test label
-  lv_obj_t *label = lv_label_create(lv_screen_active());
+  lv_obj_t *screen = lv_screen_active();
 
-  lv_label_set_text(
-    label,
-    "Hello Arduino, I'm LVGL!"
-  );
+  // set bg color to black
+  lv_obj_set_style_bg_color(screen, lv_color_black(), 0);
+  lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, 0);
 
-  lv_obj_center(label);
+  lv_obj_set_style_text_color(screen, lv_color_white(), 0);
+
+  show_page(page::home);
 
   Serial.println("Setup done");
 }

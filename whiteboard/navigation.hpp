@@ -10,6 +10,14 @@ enum class page {
   settings
 };
 
+void set_bg_color_to_black(lv_obj_t *screen) {
+  lv_obj_set_style_bg_color(screen, lv_color_black(), 0);
+  lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, 0);
+
+  lv_obj_set_style_text_color(screen, lv_color_white(), 0);
+}
+
+#include "icons.hpp"
 #include "pages/home.hpp"
 #include "pages/erase.hpp"
 #include "pages/draw.hpp"

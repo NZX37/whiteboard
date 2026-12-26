@@ -63,14 +63,6 @@ void setup() {
     LV_DISPLAY_RENDER_MODE_PARTIAL
   );
 
-  lv_obj_t *screen = lv_screen_active();
-
-  // set bg color to black
-  lv_obj_set_style_bg_color(screen, lv_color_black(), 0);
-  lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, 0);
-
-  lv_obj_set_style_text_color(screen, lv_color_white(), 0);
-
   show_page(page::home);
 
   Serial.println("Setup done");

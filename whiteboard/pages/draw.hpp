@@ -5,6 +5,7 @@
 
 inline lv_obj_t *create_draw() {
   lv_obj_t *screen = lv_obj_create(nullptr);
+  set_bg_color_to_black(screen);
 
   // lv_obj_t *btn = lv_button_create(screen);
   // lv_obj_center(btn);

@@ -10,46 +10,6 @@ enum class page {
   settings
 };
 
-/**
- * Creates a styled button with a centred symbol.
- *
- * @param parent Parent LVGL object.
- * @param x      Horizontal position relative to parent.
- * @param y      Vertical position relative to parent.
- * @param w      Button width in pixels.
- * @param h      Button height in pixels.
- * @param symbol Text or LVGL symbol displayed inside the button.
- *
- * @return Pointer to the created LVGL button object.
- */
-lv_obj_t *make_control_btn(
-  lv_obj_t *parent,
-  int x,
-  int y,
-  int w,
-  int h,
-  const char *symbol
-) {
-  lv_obj_t *btn = lv_button_create(parent);
-
-  lv_obj_set_pos(btn, x, y);
-  lv_obj_set_size(btn, w, h);
-
-  lv_obj_set_style_bg_color(btn, lv_color_black(), 0);
-  lv_obj_set_style_bg_opa(btn, LV_OPA_COVER, 0);
-  lv_obj_set_style_border_color(btn, lv_color_white(), 0);
-  lv_obj_set_style_border_width(btn, 1, 0);
-  lv_obj_set_style_radius(btn, 0, 0);
-
-  lv_obj_t *label = lv_label_create(btn);
-  lv_label_set_text(label, symbol);
-  lv_obj_set_style_text_color(label, lv_color_white(), 0);
-  lv_obj_set_style_text_font(label, &lv_font_montserrat_28, 0);
-  lv_obj_center(label);
-
-  return btn;
-}
-
 /// sets the bg color of the screen to black
 void set_bg_color_to_black(lv_obj_t *screen) {
   lv_obj_set_style_bg_color(screen, lv_color_black(), 0);
@@ -69,37 +29,78 @@ lv_obj_t *make_icon(lv_obj_t *target, const lv_image_dsc_t *pic, int size) {
 }
 
 /**
- * Creates a styled control button containing a Lucide icon.
+ * Creates a styled control button without content.
  *
  * @param parent Parent LVGL object.
- * @param x      Horizontal position relative to parent.
- * @param y      Vertical position relative to parent.
  * @param w      Button width in pixels.
  * @param h      Button height in pixels.
- * @param icon   LVGL image descriptor for the Lucide icon.
  *
  * @return Pointer to the created button.
  */
-lv_obj_t *make_control_btn(
+inline lv_obj_t *make_control_btn_base(
   lv_obj_t *parent,
-  int x,
-  int y,
   int w,
-  int h,
-  const lv_image_dsc_t *icon
+  int h
 ) {
   lv_obj_t *btn = lv_button_create(parent);
 
-  lv_obj_set_pos(btn, x, y);
   lv_obj_set_size(btn, w, h);
+  lv_obj_set_style_pad_all(btn, 0, 0);
 
   set_bg_color_to_black(btn);
   lv_obj_set_style_border_color(btn, lv_color_white(), 0);
   lv_obj_set_style_border_width(btn, 1, 0);
-  lv_obj_set_style_radius(btn, 0, 0);
+
+  return btn;
+}
+
+/**
+ * Creates a styled control button containing a Lucide icon.
+ *
+ * @param parent Parent LVGL object.
+ * @param w      Button width in pixels.
+ * @param h      Button height in pixels.
+ * @param icon   LVGL image descriptor for the icon.
+ *
+ * @return Pointer to the created button.
+ */
+inline lv_obj_t *make_control_btn(
+  lv_obj_t *parent,
+  int w,
+  int h,
+  const lv_image_dsc_t *icon
+) {
+  lv_obj_t *btn = make_control_btn_base(parent, w, h);
 
   lv_obj_t *img = make_icon(btn, icon, 40);
   lv_obj_center(img);
+
+  return btn;
+}
+
+/**
+ * Creates a styled control button containing a centred LVGL symbol.
+ *
+ * @param parent Parent LVGL object.
+ * @param w      Button width in pixels.
+ * @param h      Button height in pixels.
+ * @param symbol LVGL symbol or text displayed inside the button.
+ *
+ * @return Pointer to the created button.
+ */
+inline lv_obj_t *make_control_btn(
+  lv_obj_t *parent,
+  int w,
+  int h,
+  const char *symbol
+) {
+  lv_obj_t *btn = make_control_btn_base(parent, w, h);
+
+  lv_obj_t *label = lv_label_create(btn);
+  lv_label_set_text(label, symbol);
+  lv_obj_set_style_text_color(label, lv_color_white(), 0);
+  lv_obj_set_style_text_font(label, &lv_font_montserrat_28, 0);
+  lv_obj_center(label);
 
   return btn;
 }
@@ -210,6 +211,58 @@ lv_obj_t *make_btn(
   );
 
   return btn;
+}
+
+struct grid_data {
+  int32_t *cols;
+  int32_t *rows;
+};
+
+/**
+ * Frees the grid descriptor arrays when their screen is deleted.
+ *
+ * @param e LVGL deletion event.
+ */
+inline void delete_grid(lv_event_t *e) {
+  auto *data = static_cast<grid_data *>(lv_event_get_user_data(e));
+
+  delete[] data->cols;
+  delete[] data->rows;
+  delete data;
+}
+
+/**
+ * Creates a grid with dynamically sized rows and columns.
+ *
+ * @param screen  LVGL object to apply the grid layout to.
+ * @param col_num Number of columns.
+ * @param row_num Number of rows.
+ */
+inline void make_grid(lv_obj_t *screen, int col_num, int row_num) {
+  auto *data = new grid_data;
+
+  data->cols = new int32_t[col_num + 1];
+  data->rows = new int32_t[row_num + 1];
+
+  for (int i = 0; i < col_num; i++) {
+    data->cols[i] = LV_GRID_FR(1);
+  }
+  data->cols[col_num] = LV_GRID_TEMPLATE_LAST;
+
+  for (int i = 0; i < row_num; i++) {
+    data->rows[i] = LV_GRID_FR(1);
+  }
+  data->rows[row_num] = LV_GRID_TEMPLATE_LAST;
+
+  lv_obj_set_layout(screen, LV_LAYOUT_GRID);
+  lv_obj_set_grid_dsc_array(screen, data->cols, data->rows);
+
+  lv_obj_add_event_cb(
+    screen,
+    delete_grid,
+    LV_EVENT_DELETE,
+    data
+  );
 }
 
 #include "icons.hpp"

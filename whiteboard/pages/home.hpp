@@ -109,7 +109,7 @@ inline lv_obj_t *create_home() {
   lv_obj_set_flex_flow(bottom_right_panel, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_flex_align(
     bottom_right_panel,
-    LV_FLEX_ALIGN_CENTER,
+    LV_FLEX_ALIGN_SPACE_BETWEEN,
     LV_FLEX_ALIGN_CENTER,
     LV_FLEX_ALIGN_CENTER
   );

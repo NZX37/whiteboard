@@ -9,7 +9,20 @@ inline lv_obj_t *create_settings() {
 
   // Back button
   lv_obj_t *back = make_control_btn(
-    screen, 12, 12, 72, 24, "Back"
+    screen, 72, 24, "Back"
+  );
+  lv_obj_set_style_text_font(
+    lv_obj_get_child(back, 0),
+    &lv_font_montserrat_16,
+    0
+  );
+  lv_obj_add_event_cb(
+    back,
+    [](lv_event_t *e) {
+      show_page(page::home);
+    },
+    LV_EVENT_CLICKED,
+    nullptr
   );
 
   // lv_obj_t *btn = lv_button_create(screen);

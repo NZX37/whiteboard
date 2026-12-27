@@ -2,49 +2,6 @@
 
 #include <lvgl.h>
 
-void make_btn(
-  lv_obj_t *screen, 
-  int pos_x, 
-  int pos_y, 
-  const lv_image_dsc_t *pic, 
-  const char *label_text, 
-  const lv_font_t *font
-) {
-  lv_obj_t *btn = lv_button_create(screen);
-
-  set_bg_color_to_black(btn);
-  lv_obj_set_style_radius(btn, 0, 0);
-
-  lv_obj_set_grid_cell(
-    btn,
-    LV_GRID_ALIGN_STRETCH, pos_x, 1,
-    LV_GRID_ALIGN_STRETCH, pos_y, 1
-  );
-
-  lv_obj_set_flex_flow(btn, LV_FLEX_FLOW_COLUMN);
-  lv_obj_set_flex_align(
-    btn,
-    LV_FLEX_ALIGN_CENTER,
-    LV_FLEX_ALIGN_CENTER,
-    LV_FLEX_ALIGN_CENTER
-  );
-
-  lv_obj_t *icon = lv_image_create(btn);
-  lv_image_set_src(icon, pic);
-  lv_image_set_scale(icon, 80);
-  lv_obj_set_size(icon, 80, 80);
-  lv_obj_set_style_image_recolor(icon, lv_color_white(), 0);
-  lv_obj_set_style_image_recolor_opa(icon, LV_OPA_COVER, 0);
-
-  lv_obj_t *label = lv_label_create(btn);
-  lv_label_set_text(label, label_text);
-  lv_obj_set_style_text_font(
-    label,
-    font,
-    0
-  );
-}
-
 inline lv_obj_t *create_home() {
   lv_obj_t *screen = lv_obj_create(nullptr);
 
@@ -73,7 +30,8 @@ inline lv_obj_t *create_home() {
     0,
     &eraser,
     "Erase",
-    &lv_font_montserrat_20
+    &lv_font_montserrat_20,
+    page::erase
   );
 
   make_btn(
@@ -82,7 +40,8 @@ inline lv_obj_t *create_home() {
     0,
     &pencil,
     "Draw",
-    &lv_font_montserrat_20
+    &lv_font_montserrat_20,
+    page::draw
   );
 
   make_btn(
@@ -91,7 +50,8 @@ inline lv_obj_t *create_home() {
     1,
     &dpad,
     "Manual Control",
-    &lv_font_montserrat_18
+    &lv_font_montserrat_18,
+    page::manual
   );
 
   lv_obj_t *bottom_right_panel = lv_obj_create(screen);
@@ -128,6 +88,16 @@ inline lv_obj_t *create_home() {
   set_bg_color_to_black(btn);
   lv_obj_set_style_border_width(btn, 1, 0);
   lv_obj_set_style_border_color(btn, lv_color_white(), 0);
+
+  lv_obj_add_event_cb(
+    btn,
+    [](lv_event_t *e) {
+      show_page(page::settings);
+    },
+    LV_EVENT_CLICKED,
+    nullptr
+  );
+
   // lv_obj_set_size(btn, 54, 24);
   // lv_obj_set_pos(btn, 53, 88);
 

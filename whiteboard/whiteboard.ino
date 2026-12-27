@@ -36,8 +36,26 @@ static void my_disp_flush(
   lv_display_flush_ready(disp);
 }
 
+static void my_touch_read(
+  lv_indev_t *indev,
+  lv_indev_data_t *data
+) {
+  int32_t x, y;
+
+  if (lcd.getTouch(&x, &y)) {
+    // Serial.printf("Touch: x=%ld, y=%ld\n", (long)x, (long)y);
+    data->state = LV_INDEV_STATE_PRESSED;
+    data->point.x = data->point.x = 319 - x;
+    data->point.y = y;
+  } else {
+    data->state = LV_INDEV_STATE_RELEASED;
+  }
+}
+
 void setup() {
   Serial.begin(115200);
+  delay(2000);
+  Serial.println("Loading home1");
 
   // Initialise display
   lcd.init();
@@ -63,8 +81,13 @@ void setup() {
     LV_DISPLAY_RENDER_MODE_PARTIAL
   );
 
-  show_page(page::home);
+  lv_indev_t *indev = lv_indev_create();
 
+  lv_indev_set_type(indev, LV_INDEV_TYPE_POINTER);
+  lv_indev_set_read_cb(indev, my_touch_read);
+
+  Serial.println("Loading home");
+  show_page(page::home);
   Serial.println("Setup done");
 }
 

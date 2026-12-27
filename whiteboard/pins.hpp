@@ -12,4 +12,6 @@ namespace pins {
 
   constexpr int motor_left = 25;
   constexpr int motor_right = 26;
+
+  // constexpr int sensor_
 }

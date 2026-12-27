@@ -6,6 +6,7 @@
 class LGFX : public lgfx::LGFX_Device {
   lgfx::Bus_SPI _bus;
   lgfx::Panel_ILI9341 _panel;
+  lgfx::Touch_XPT2046 _touch;
 
 public:
   LGFX() {
@@ -53,6 +54,31 @@ public:
       cfg.bus_shared = true;
 
       _panel.config(cfg);
+    }
+
+    // XPT2046 touchscreen
+    {
+      auto cfg = _touch.config();
+
+      cfg.x_min = 100;
+      cfg.x_max = 4000;
+      cfg.y_min = 100;
+      cfg.y_max = 4000;
+
+      cfg.pin_int = -1;
+      cfg.bus_shared = true;
+      cfg.offset_rotation = 0;
+
+      cfg.spi_host = SPI2_HOST;
+      cfg.freq = 1000000;
+
+      cfg.pin_sclk = pins::lcd_sck;
+      cfg.pin_mosi = pins::lcd_mosi;
+      cfg.pin_miso = pins::lcd_miso;
+      cfg.pin_cs = 32;
+
+      _touch.config(cfg);
+      _panel.setTouch(&_touch);
     }
 
     setPanel(&_panel);

@@ -211,7 +211,9 @@ inline lv_obj_t *make_modal(lv_obj_t *parent, int w, int h) {
 }
 
 #include "icons.hpp"
-#include "ui/buttons.hpp"
+#include "ui/control_buttons.hpp"
+#include "ui/nav_buttons.hpp"
+#include "ui/confirm_buttons.hpp"
 #include "pages/home.hpp"
 #include "pages/erase.hpp"
 #include "pages/draw.hpp"

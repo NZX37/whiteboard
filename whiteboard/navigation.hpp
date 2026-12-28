@@ -220,4 +220,4 @@ inline lv_obj_t *make_modal(lv_obj_t *parent, int w, int h) {
 #include "pages/draw.hpp"
 #include "pages/manual.hpp"
 #include "pages/settings.hpp"
-// #include "pages/templates.hpp"
+#include "pages/templates.hpp"

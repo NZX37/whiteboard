@@ -18,7 +18,7 @@ inline lv_obj_t *create_erase() {
   );
 
   // Leave button
-  lv_obj_t *leave_btn = make_back_btn(
+  lv_obj_t *leave_btn = make_back_btn_with_popup(
     screen,
     64,
     24,

@@ -59,95 +59,6 @@ lv_obj_t *make_icon(lv_obj_t *target, const lv_image_dsc_t *pic, int size) {
   return icon;
 }
 
-/**
- * Creates a styled control button without content.
-
- * @code
- * lv_obj_t *button = make_control_btn_base(screen, 80, 40);
- * @endcode
- *
- * @param parent Parent LVGL object.
- * @param w      Button width in pixels.
- * @param h      Button height in pixels.
- *
- * @return Pointer to the created button.
- */
-inline lv_obj_t *make_control_btn_base(
-  lv_obj_t *parent,
-  int w,
-  int h
-) {
-  lv_obj_t *btn = lv_button_create(parent);
-
-  lv_obj_set_size(btn, w, h);
-  lv_obj_set_style_pad_all(btn, 0, 0);
-
-  set_bg_color_to_black(btn);
-  lv_obj_set_style_border_color(btn, lv_color_white(), 0);
-  lv_obj_set_style_border_width(btn, 1, 0);
-
-  return btn;
-}
-
-/**
- * Creates a styled control button containing a Lucide icon.
-
- * @code
- * lv_obj_t *button = make_control_btn(screen, 80, 40, &icon_image);
- * @endcode
- *
- * @param parent Parent LVGL object.
- * @param w      Button width in pixels.
- * @param h      Button height in pixels.
- * @param icon   LVGL image descriptor for the icon.
- *
- * @return Pointer to the created button.
- */
-inline lv_obj_t *make_control_btn(
-  lv_obj_t *parent,
-  int w,
-  int h,
-  const lv_image_dsc_t *icon
-) {
-  lv_obj_t *btn = make_control_btn_base(parent, w, h);
-
-  lv_obj_t *img = make_icon(btn, icon, std::min(w, h) - 2);
-  lv_obj_center(img);
-
-  return btn;
-}
-
-/**
- * Creates a styled control button containing a centred LVGL symbol.
-
- * @code
- * lv_obj_t *button = make_control_btn(screen, 80, 40, LV_SYMBOL_OK);
- * @endcode
- *
- * @param parent Parent LVGL object.
- * @param w      Button width in pixels.
- * @param h      Button height in pixels.
- * @param symbol LVGL symbol or text displayed inside the button.
- *
- * @return Pointer to the created button.
- */
-inline lv_obj_t *make_control_btn(
-  lv_obj_t *parent,
-  int w,
-  int h,
-  const char *symbol
-) {
-  lv_obj_t *btn = make_control_btn_base(parent, w, h);
-
-  lv_obj_t *label = lv_label_create(btn);
-  lv_label_set_text(label, symbol);
-  lv_obj_set_style_text_color(label, lv_color_white(), 0);
-  lv_obj_set_style_text_font(label, &lv_font_montserrat_28, 0);
-  lv_obj_center(label);
-
-  return btn;
-}
-
 inline lv_obj_t *create_home();
 inline lv_obj_t *create_erase();
 inline lv_obj_t *create_draw();
@@ -193,85 +104,6 @@ void show_page(page target) {
   }
 
   state.last_page = target;
-}
-
-/**
- * Creates a grid-aligned navigation button containing an icon and label.
-
- * @code
- * make_grid(screen, 2, 2);
- * lv_obj_t *button = make_btn(
- *   screen, 0, 0, &home_icon, "Home",
- *   &lv_font_montserrat_16, page::home
- * );
- * @endcode
- *
- * @param screen     Parent screen with a grid layout.
- * @param pos_x      Column index in the parent grid.
- * @param pos_y      Row index in the parent grid.
- * @param pic        Image descriptor for the button icon.
- * @param label_text Text displayed beneath the icon.
- * @param font       Font used for the button label.
- * @param target     Page to load when the button is clicked.
- *
- * @return The button.
- */
-lv_obj_t *make_btn(
-  lv_obj_t *screen, 
-  int pos_x, 
-  int pos_y, 
-  const lv_image_dsc_t *pic, 
-  const char *label_text, 
-  const lv_font_t *font,
-  page target
-) {
-  lv_obj_t *btn = lv_button_create(screen);
-
-  set_bg_color_to_black(btn);
-  lv_obj_set_style_radius(btn, 0, 0);
-
-  lv_obj_set_grid_cell(
-    btn,
-    LV_GRID_ALIGN_STRETCH, pos_x, 1,
-    LV_GRID_ALIGN_STRETCH, pos_y, 1
-  );
-
-  lv_obj_set_flex_flow(btn, LV_FLEX_FLOW_COLUMN);
-  lv_obj_set_flex_align(
-    btn,
-    LV_FLEX_ALIGN_CENTER,
-    LV_FLEX_ALIGN_CENTER,
-    LV_FLEX_ALIGN_CENTER
-  );
-
-  lv_obj_t *icon = make_icon(btn, pic, 80);
-  // lv_image_create(btn);
-  // lv_image_set_src(icon, pic);
-  // lv_image_set_scale(icon, 160);
-  // lv_obj_set_size(icon, 80, 80);
-  // lv_obj_set_style_image_recolor(icon, lv_color_white(), 0);
-  // lv_obj_set_style_image_recolor_opa(icon, LV_OPA_COVER, 0);
-
-  lv_obj_t *label = lv_label_create(btn);
-  lv_label_set_text(label, label_text);
-  lv_obj_set_style_text_font(label, font, 0);
-
-  // goes to page::target .hpp file thing yk
-  lv_obj_add_event_cb(
-    btn,
-    [](lv_event_t *e) {
-      Serial.println("click");
-
-      page target = static_cast<page>(
-        reinterpret_cast<uintptr_t>(lv_event_get_user_data(e))
-      );
-      show_page(target);
-    },
-    LV_EVENT_CLICKED,
-    reinterpret_cast<void *>(static_cast<uintptr_t>(target))
-  );
-
-  return btn;
 }
 
 struct grid_data {
@@ -337,100 +169,6 @@ inline void make_grid(lv_obj_t *screen, int col_num, int row_num) {
 }
 
 /**
- * Navigates to the destination page stored in the button's user data.
-
- * This callback is registered automatically by make_back_btn().
- * @code
- * make_back_btn(screen, 48, 32, &back_icon, page::home);
- * @endcode
- *
- * @param e LVGL click event.
- */
-inline void back_button_event(lv_event_t *e) {
-  page target = static_cast<page>(
-    reinterpret_cast<uintptr_t>(lv_event_get_user_data(e))
-  );
-
-  show_page(target);
-}
-
-/**
- * Creates a navigation button containing a Lucide icon.
-
- * @code
- * lv_obj_t *back = make_back_btn(
- *   screen, 48, 32, &back_icon, page::home
- * );
- * @endcode
- *
- * @param parent Parent LVGL object.
- * @param w      Button width in pixels.
- * @param h      Button height in pixels.
- * @param icon   LVGL image descriptor for the icon.
- * @param target Destination page.
- * @return Pointer to the created button.
- */
-inline lv_obj_t *make_back_btn(
-  lv_obj_t *parent,
-  int w,
-  int h,
-  const lv_image_dsc_t *icon,
-  page target
-) {
-  lv_obj_t *btn = make_control_btn(parent, w, h, icon);
-
-  lv_obj_add_event_cb(
-    btn,
-    back_button_event,
-    LV_EVENT_CLICKED,
-    reinterpret_cast<void *>(static_cast<uintptr_t>(target))
-  );
-
-  return btn;
-}
-
-/**
- * Creates a navigation button containing text.
-
- * @code
- * lv_obj_t *back = make_back_btn(
- *   screen, 64, 32, "Back", page::home
- * );
- * @endcode
- *
- * @param parent Parent LVGL object.
- * @param w      Button width in pixels.
- * @param h      Button height in pixels.
- * @param text   Text displayed inside the button.
- * @param target Destination page.
- * @return Pointer to the created button.
- */
-inline lv_obj_t *make_back_btn(
-  lv_obj_t *parent,
-  int w,
-  int h,
-  const char *text,
-  page target
-) {
-  lv_obj_t *btn = make_control_btn(parent, w, h, text);
-
-  lv_obj_set_style_text_font(
-    lv_obj_get_child(btn, 0),
-    &lv_font_montserrat_16,
-    0
-  );
-
-  lv_obj_add_event_cb(
-    btn,
-    back_button_event,
-    LV_EVENT_CLICKED,
-    reinterpret_cast<void *>(static_cast<uintptr_t>(target))
-  );
-
-  return btn;
-}
-
-/**
  * Creates a centred modal dialog with a dimmed background overlay.
 
  * @code
@@ -448,6 +186,8 @@ inline lv_obj_t *make_back_btn(
 inline lv_obj_t *make_modal(lv_obj_t *parent, int w, int h) {
   lv_obj_t *overlay = lv_obj_create(parent);
 
+  lv_obj_add_flag(overlay, LV_OBJ_FLAG_IGNORE_LAYOUT);
+
   lv_obj_set_size(overlay, LV_PCT(100), LV_PCT(100));
   lv_obj_center(overlay);
 
@@ -455,11 +195,12 @@ inline lv_obj_t *make_modal(lv_obj_t *parent, int w, int h) {
   lv_obj_set_style_bg_opa(overlay, LV_OPA_60, 0);
   lv_obj_set_style_border_width(overlay, 0, 0);
   lv_obj_set_style_radius(overlay, 0, 0);
+  lv_obj_set_style_pad_all(overlay, 0, 0);
 
   lv_obj_t *dialog = lv_obj_create(overlay);
 
   lv_obj_set_size(dialog, w, h);
-  lv_obj_center(dialog);
+  lv_obj_align(dialog, LV_ALIGN_CENTER, 0, 0);
 
   lv_obj_set_style_bg_color(dialog, lv_color_hex(0x202020), 0);
   lv_obj_set_style_bg_opa(dialog, LV_OPA_COVER, 0);
@@ -469,57 +210,8 @@ inline lv_obj_t *make_modal(lv_obj_t *parent, int w, int h) {
   return dialog;
 }
 
-/**
- * Navigates to the destination page stored in the button's user data.
- *
- * @param e LVGL click event.
- */
-inline void back_button_event_with_popup(lv_event_t *e) {
-
-  
-  page target = static_cast<page>(
-    reinterpret_cast<uintptr_t>(lv_event_get_user_data(e))
-  );
-
-  show_page(target);
-}
-
-/**
- * Creates a navigation button containing text, showing a popup before continuing.
-
- * @code
- * lv_obj_t *back = make_back_btn(
- *   screen, 64, 32, "Back", page::home
- * );
- * @endcode
- *
- * @param parent Parent LVGL object.
- * @param w      Button width in pixels.
- * @param h      Button height in pixels.
- * @param text   Text displayed inside the button.
- * @param target Destination page.
- * @return Pointer to the created button.
- */
-lv_obj_t *make_back_btn_with_popup() {
-  lv_obj_t *btn = make_control_btn(parent, w, h, text);
-
-  lv_obj_set_style_text_font(
-    lv_obj_get_child(btn, 0),
-    &lv_font_montserrat_16,
-    0
-  );
-
-  lv_obj_add_event_cb(
-    btn,
-    back_button_event_with_popup,
-    LV_EVENT_CLICKED,
-    reinterpret_cast<void *>(static_cast<uintptr_t>(target))
-  );
-
-  return btn;
-}
-
 #include "icons.hpp"
+#include "ui/buttons.hpp"
 #include "pages/home.hpp"
 #include "pages/erase.hpp"
 #include "pages/draw.hpp"

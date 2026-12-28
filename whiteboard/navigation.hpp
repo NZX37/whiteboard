@@ -9,7 +9,8 @@ enum class page : uint8_t {
   erase,
   draw,
   manual,
-  settings
+  settings,
+  templates
 };
 
 struct app_state {
@@ -219,3 +220,4 @@ inline lv_obj_t *make_modal(lv_obj_t *parent, int w, int h) {
 #include "pages/draw.hpp"
 #include "pages/manual.hpp"
 #include "pages/settings.hpp"
+// #include "pages/templates.hpp"

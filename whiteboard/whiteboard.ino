@@ -93,5 +93,19 @@ void setup() {
 
 void loop() {
   lv_timer_handler();
+
+  // static unsigned long last_print = 0;
+  // if (millis() - last_print >= 1000) {
+  //   last_print = millis();
+  //   Serial.printf(
+  //     "Free heap: %u\n"
+  //     "Minimum free heap: %u\n"
+  //     "Largest free block: %u\n\n",
+  //     ESP.getFreeHeap(),
+  //     ESP.getMinFreeHeap(),
+  //     ESP.getMaxAllocHeap()
+  //   );
+  // }
+
   delay(5);
 }

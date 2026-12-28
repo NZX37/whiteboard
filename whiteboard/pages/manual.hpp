@@ -56,12 +56,6 @@ inline lv_obj_t *create_manual() {
     0
   );
 
-  lv_obj_set_grid_cell(
-    back,
-    LV_GRID_ALIGN_CENTER, 0, 1,
-    LV_GRID_ALIGN_CENTER, 0, 1
-  );
-
   lv_obj_add_event_cb(
     back,
     [](lv_event_t *e) {
@@ -69,6 +63,12 @@ inline lv_obj_t *create_manual() {
     },
     LV_EVENT_CLICKED,
     nullptr
+  );
+
+  lv_obj_set_grid_cell(
+    back,
+    LV_GRID_ALIGN_CENTER, 0, 1,
+    LV_GRID_ALIGN_CENTER, 0, 1
   );
 
   lv_obj_t *title = lv_label_create(header);

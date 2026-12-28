@@ -5,15 +5,6 @@
 
 #pragma once
 
-enum class page : uint8_t {
-  draw,
-  erase,
-  home,
-  manual,
-  settings,
-  templates
-};
-
 #include "pages/draw.hpp"
 #include "pages/erase.hpp"
 #include "pages/home.hpp"

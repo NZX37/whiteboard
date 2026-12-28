@@ -24,7 +24,7 @@
  *
  * @return The button.
  */
-lv_obj_t *make_btn(
+inline lv_obj_t *make_btn(
   lv_obj_t *screen, 
   int pos_x, 
   int pos_y, 

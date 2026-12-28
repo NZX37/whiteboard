@@ -39,10 +39,6 @@ def generate():
 
 #pragma once
 
-enum class page : uint8_t {{
-{enum_values}
-}};
-
 {includes}
 
 {declarations}

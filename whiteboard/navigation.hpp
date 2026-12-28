@@ -21,7 +21,16 @@ void set_bg_color_to_black(lv_obj_t *screen) {
   lv_obj_set_style_text_color(screen, lv_color_white(), 0);
 }
 
-enum class page : uint8_t;
+enum class page : uint8_t {
+  draw,
+  erase,
+  home,
+  manual,
+  settings,
+  templates
+};
+
+inline lv_obj_t *create_page(page target);
 
 struct app_state {
   lv_color_t dne_colour = lv_color_hex(0xE52F32); // 4
@@ -31,7 +40,6 @@ struct app_state {
 
 inline app_state state;
 
-#include "generated_pages.hpp"
 
 /**
  * Creates a scaled LVGL image inside a parent object.
@@ -181,3 +189,5 @@ inline lv_obj_t *make_modal(lv_obj_t *parent, int w, int h) {
 #include "ui/control_buttons.hpp"
 #include "ui/nav_buttons.hpp"
 #include "ui/confirm_buttons.hpp"
+
+#include "generated_pages.hpp"

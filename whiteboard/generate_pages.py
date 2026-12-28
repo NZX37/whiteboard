@@ -31,13 +31,19 @@ def generate():
     for name in page_names
   )
 
-  content = f"""#pragma once
+  content = f"""\
+// IMPORTANT
+// this file is auto generated from
+// py generate_pages.py
+// do not modify it manually.
 
-{includes}
+#pragma once
 
 enum class page : uint8_t {{
 {enum_values}
 }};
+
+{includes}
 
 {declarations}
 

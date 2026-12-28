@@ -1,11 +1,9 @@
-#pragma once
+// IMPORTANT
+// this file is auto generated from
+// py generate_pages.py
+// do not modify it manually.
 
-#include "pages/draw.hpp"
-#include "pages/erase.hpp"
-#include "pages/home.hpp"
-#include "pages/manual.hpp"
-#include "pages/settings.hpp"
-#include "pages/templates.hpp"
+#pragma once
 
 enum class page : uint8_t {
   draw,
@@ -15,6 +13,13 @@ enum class page : uint8_t {
   settings,
   templates
 };
+
+#include "pages/draw.hpp"
+#include "pages/erase.hpp"
+#include "pages/home.hpp"
+#include "pages/manual.hpp"
+#include "pages/settings.hpp"
+#include "pages/templates.hpp"
 
 inline lv_obj_t *create_draw();
 inline lv_obj_t *create_erase();

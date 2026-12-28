@@ -3,23 +3,7 @@
 #include <lvgl.h>
 #include <algorithm>
 #include <cstdint>
-
-enum class page : uint8_t {
-  home,
-  erase,
-  draw,
-  manual,
-  settings,
-  templates
-};
-
-struct app_state {
-  lv_color_t dne_colour = lv_color_hex(0xE52F32); // 4
-  page last_page = page::home; // 1
-  bool is_paused = false; // 1
-};
-
-inline app_state state;
+#include "icons.hpp"
 
 /**
  * @brief Sets a screen's background to opaque black and its text to white.
@@ -36,6 +20,18 @@ void set_bg_color_to_black(lv_obj_t *screen) {
 
   lv_obj_set_style_text_color(screen, lv_color_white(), 0);
 }
+
+enum class page : uint8_t;
+
+struct app_state {
+  lv_color_t dne_colour = lv_color_hex(0xE52F32); // 4
+  page last_page; // 1
+  bool is_paused = false; // 1
+};
+
+inline app_state state;
+
+#include "generated_pages.hpp"
 
 /**
  * Creates a scaled LVGL image inside a parent object.
@@ -60,12 +56,6 @@ lv_obj_t *make_icon(lv_obj_t *target, const lv_image_dsc_t *pic, int size) {
   return icon;
 }
 
-inline lv_obj_t *create_home();
-inline lv_obj_t *create_erase();
-inline lv_obj_t *create_draw();
-inline lv_obj_t *create_manual();
-inline lv_obj_t *create_settings();
-
 /**
  * @brief Creates and loads the requested page, then records it as the last page.
  *
@@ -75,36 +65,13 @@ inline lv_obj_t *create_settings();
  * show_page(page::settings);
  * @endcode
  */
-void show_page(page target) {
-  lv_obj_t *screen = nullptr;
-
-  switch (target) {
-    case page::home:
-      screen = create_home();
-      break;
-
-    case page::erase:
-      screen = create_erase();
-      break;
-
-    case page::draw:
-      screen = create_draw();
-      break;
-
-    case page::manual:
-      screen = create_manual();
-      break;
-
-    case page::settings:
-      screen = create_settings();
-      break;
-  }
+inline void show_page(page target) {
+  lv_obj_t *screen = create_page(target);
 
   if (screen) {
     lv_screen_load(screen);
+    state.last_page = target;
   }
-
-  state.last_page = target;
 }
 
 struct grid_data {
@@ -211,13 +178,6 @@ inline lv_obj_t *make_modal(lv_obj_t *parent, int w, int h) {
   return dialog;
 }
 
-#include "icons.hpp"
 #include "ui/control_buttons.hpp"
 #include "ui/nav_buttons.hpp"
 #include "ui/confirm_buttons.hpp"
-#include "pages/home.hpp"
-#include "pages/erase.hpp"
-#include "pages/draw.hpp"
-#include "pages/manual.hpp"
-#include "pages/settings.hpp"
-#include "pages/templates.hpp"

@@ -87,7 +87,12 @@ inline lv_obj_t *make_btn(
 
  * This callback is registered automatically by make_back_btn().
  * @code
- * make_back_btn(screen, 48, 32, &back_icon, page::home);
+ * lv_obj_add_event_cb(
+ *   confirm_btn,
+ *   back_button_event,
+ *   LV_EVENT_CLICKED,
+ *   reinterpret_cast<void *>(static_cast<uintptr_t>(page::home))
+ * );
  * @endcode
  *
  * @param e LVGL click event.

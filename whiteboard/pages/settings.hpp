@@ -273,7 +273,7 @@ inline lv_obj_t *create_settings() {
     confirm,
     back_button_event,
     LV_EVENT_CLICKED,
-    0
+    reinterpret_cast<void *>(static_cast<uintptr_t>(page::home))
   );
 
   lv_obj_set_grid_cell(

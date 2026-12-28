@@ -53,7 +53,6 @@ inline lv_obj_t *create_draw() {
   lv_obj_set_style_bg_color(recent_btn, lv_color_black(), 0);
   lv_obj_set_style_shadow_width(recent_btn, 0, 0);
   lv_obj_set_style_border_width(recent_btn, 0, 0);
-  lv_obj_set_style_radius(recent_btn, 0, 0);
 
   lv_obj_set_flex_flow(recent_btn, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_flex_align(
@@ -93,6 +92,7 @@ inline lv_obj_t *create_draw() {
   lv_obj_set_style_shadow_width(template_btn, 0, 0);
   lv_obj_set_style_border_color(template_btn, lv_color_white(), 0);
   lv_obj_set_style_border_width(template_btn, 1, 0);
+  lv_obj_set_style_radius(template_btn, 0, 0);
 
   lv_obj_set_flex_flow(template_btn, LV_FLEX_FLOW_ROW);
   lv_obj_set_flex_align(

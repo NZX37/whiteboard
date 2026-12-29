@@ -21,14 +21,7 @@ void set_bg_color_to_black(lv_obj_t *screen) {
   lv_obj_set_style_text_color(screen, lv_color_white(), 0);
 }
 
-enum class page : uint8_t {
-  draw,
-  erase,
-  home,
-  manual,
-  settings,
-  templates
-};
+enum class page : uint8_t;
 
 inline lv_obj_t *create_page(page target);
 
@@ -39,7 +32,6 @@ struct app_state {
 };
 
 inline app_state state;
-
 
 /**
  * Creates a scaled LVGL image inside a parent object.

@@ -93,7 +93,6 @@ inline lv_obj_t *create_draw() {
   lv_obj_set_style_border_color(template_btn, lv_color_white(), 0);
   lv_obj_set_style_border_width(template_btn, 1, 0);
   lv_obj_set_style_radius(template_btn, 0, 0);
-
   lv_obj_set_flex_flow(template_btn, LV_FLEX_FLOW_ROW);
   lv_obj_set_flex_align(
     template_btn,
@@ -101,8 +100,14 @@ inline lv_obj_t *create_draw() {
     LV_FLEX_ALIGN_CENTER,
     LV_FLEX_ALIGN_CENTER
   );
-
   make_icon(template_btn, &templates, 64);
+
+  lv_obj_add_event_cb(
+    template_btn,
+    back_button_event,
+    LV_EVENT_CLICKED,
+    reinterpret_cast<void *>(static_cast<uintptr_t>(page::templates))
+  );
 
   lv_obj_t *template_label = lv_label_create(template_btn);
   lv_label_set_text(template_label, "Use templates");

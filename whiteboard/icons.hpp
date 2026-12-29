@@ -10,4 +10,9 @@ extern "C" {
   LV_IMAGE_DECLARE(templates);
   LV_IMAGE_DECLARE(recents);
   LV_IMAGE_DECLARE(upload);
+  LV_IMAGE_DECLARE(cal);
+  LV_IMAGE_DECLARE(list);
+  LV_IMAGE_DECLARE(type);
+  LV_IMAGE_DECLARE(shapes);
+  LV_IMAGE_DECLARE(undo);
 }

@@ -102,6 +102,8 @@ inline void back_button_event(lv_event_t *e) {
     reinterpret_cast<uintptr_t>(lv_event_get_user_data(e))
   );
 
+  // Serial.printf("Target page: %u\n", static_cast<unsigned>(target));
+
   show_page(target);
 }
 

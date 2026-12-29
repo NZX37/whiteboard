@@ -15,4 +15,8 @@ extern "C" {
   LV_IMAGE_DECLARE(type);
   LV_IMAGE_DECLARE(shapes);
   LV_IMAGE_DECLARE(undo);
+  LV_IMAGE_DECLARE(circle);
+  LV_IMAGE_DECLARE(triangle);
+  LV_IMAGE_DECLARE(hexagon);
+  LV_IMAGE_DECLARE(parallelo);
 }

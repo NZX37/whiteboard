@@ -68,10 +68,17 @@ lv_obj_t *make_icon(lv_obj_t *target, const lv_image_dsc_t *pic, int size) {
 inline void show_page(page target) {
   lv_obj_t *screen = create_page(target);
 
-  if (screen) {
+  lv_obj_t *old_screen = lv_screen_active();
+
+  if (screen != nullptr) {
     lv_screen_load(screen);
-    state.last_page = target;
+
+    if (old_screen != nullptr && old_screen != screen) {
+      lv_obj_delete(old_screen);
+    }
   }
+
+  state.last_page = target;
 }
 
 struct grid_data {

@@ -72,7 +72,7 @@ inline lv_obj_t *create_text() {
   );
 
   lv_obj_add_state(textarea, LV_STATE_FOCUSED);
-  lv_obj_add_state(textarea, LV_STATE_FOCUSED);
+  // lv_obj_add_state(textarea, LV_STATE_FOCUSED);
 
   lv_obj_set_size(textarea, 318, 32);
   lv_obj_align(textarea, LV_ALIGN_TOP_LEFT, 1, 40);

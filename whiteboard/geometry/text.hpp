@@ -4,7 +4,7 @@
 #include <vector>
 #include <algorithm>
 
-#include "../geometry.hpp"
+#include "geometry.hpp"
 #include "futural.hpp"
 
 namespace geometry::fonts {

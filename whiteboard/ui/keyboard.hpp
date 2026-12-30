@@ -152,7 +152,9 @@ inline void text_keyboard_event(lv_event_t *e) {
     lv_textarea_add_text(data->textarea, " ");
   }
   else if (strcmp(key, "ENTER") == 0) {
-    lv_textarea_add_text(data->textarea, "\n");
+    // lv_textarea_add_text(data->textarea, "\n");
+    // lv_event_send(keyboard, LV_EVENT_READY, nullptr);
+    lv_obj_send_event(keyboard, LV_EVENT_READY, nullptr);
   }
   else if (strcmp(key, "DEL") == 0) {
     lv_textarea_delete_char(data->textarea);

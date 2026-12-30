@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cstdint>
 #include "icons.hpp"
+#include "geometry/geometry.hpp"
 
 /**
  * @brief Sets a screen's background to opaque black and its text to white.
@@ -26,6 +27,7 @@ enum class page : uint8_t;
 inline lv_obj_t *create_page(page target);
 
 struct app_state {
+  geometry::drawing pending_text;
   lv_color_t dne_colour = lv_color_hex(0xE52F32); // 4
   page last_page; // 1
   bool is_paused = false; // 1

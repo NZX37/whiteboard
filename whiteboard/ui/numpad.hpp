@@ -14,6 +14,7 @@
  */
 struct numpad_data {
   lv_obj_t *active_textarea;
+  lv_obj_t *container;
 };
 
 /**
@@ -179,7 +180,8 @@ inline numpad_data *make_numpad(
 
   data->active_textarea = initial_textarea;
 
-  lv_obj_t *container = lv_obj_create(parent);
+  data->container = lv_obj_create(parent);
+  lv_obj_t *container = data->container;
 
   lv_obj_set_size(container, width, height);
 

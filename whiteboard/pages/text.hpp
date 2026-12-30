@@ -2,6 +2,28 @@
 
 #include <lvgl.h>
 #include "../ui/keyboard.hpp"
+#include "../geometry/geometry.hpp"
+#include "../geometry/text.hpp"
+
+/**
+ * @brief Converts entered text into Futural strokes and opens calibration.
+ *
+ * @param event LVGL keyboard event.
+ */
+inline void text_enter_event(lv_event_t *event) {
+  auto *textarea = static_cast<lv_obj_t *>(
+    lv_event_get_user_data(event)
+  );
+
+  state.pending_text = geometry::fonts::make_text(
+    lv_textarea_get_text(textarea),
+    20.0f
+  );
+
+  Serial.printf("Generated %u strokes\n", static_cast<unsigned>(state.pending_text.size()));
+
+  show_page(page::scale);
+}
 
 /**
  * @brief Creates the text input page with an on-screen keyboard.
@@ -91,6 +113,13 @@ inline lv_obj_t *create_text() {
     screen,
     textarea,
     146
+  );
+
+  lv_obj_add_event_cb(
+    keyboard,
+    text_enter_event,
+    LV_EVENT_READY,
+    textarea
   );
 
   return screen;

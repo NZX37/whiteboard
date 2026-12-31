@@ -1,0 +1,2 @@
+CompileFlags:
+  CompilationDatabase: whiteboard/.clangd-build

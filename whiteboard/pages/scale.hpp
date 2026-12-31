@@ -84,6 +84,13 @@ inline void render_drawing(
     }
 
     lv_obj_t *line = lv_line_create(parent);
+
+    Serial.printf(
+      "Line object: %d x %d\n",
+      static_cast<int>(lv_obj_get_width(line)),
+      static_cast<int>(lv_obj_get_height(line))
+    );
+
     lv_obj_set_pos(line, 0, 0);
     lv_obj_set_size(
       line,
@@ -102,6 +109,15 @@ inline void render_drawing(
     lv_obj_set_style_line_color(line, lv_color_white(), 0);
     lv_obj_set_style_line_width(line, line_width, 0);
     lv_obj_set_style_line_rounded(line, true, 0);
+
+    Serial.printf(
+      "Canvas: %.0f x %.0f | Stroke: %u | First point: %.1f, %.1f\n",
+      canvas_width,
+      canvas_height,
+      static_cast<unsigned>(stroke.size()),
+      points[0].x,
+      points[0].y
+    );
 
     lv_line_set_points(
       line,

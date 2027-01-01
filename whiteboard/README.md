@@ -109,7 +109,8 @@ Available pages are:
 | `shapes` | Circle, hexagon, parallelogram, and triangle choices |
 | `triangle` | Configures triangle dimensions/angles |
 | `parallelo` | Configures parallelogram dimensions/angle |
-| `scale` | Previews and scales a pending drawing |
+| `scale` | Previews a pending drawing and records a known-length calibration; Done opens the drawing page |
+| `drawing` | Shows `state.pending_drawing` in grey; Start/Pause change the UI state only, with progress at 0% until hardware control is implemented |
 | `settings` | Selects the DNE/eraser colour |
 | `manual` | Manual-control page |
 
@@ -117,7 +118,7 @@ Available pages are:
 
 `app_state` in `navigation.hpp` contains:
 
-- `pending_text`: the selected or generated `geometry::drawing` awaiting
+- `pending_drawing`: the selected or generated `geometry::drawing` awaiting
   preview/calibration;
 - `dne_colour`: the current LVGL DNE/eraser colour;
 - `last_page`: the page that was most recently shown;
@@ -189,7 +190,7 @@ It includes:
 - cleanup when the keyboard is deleted.
 
 The text page's LVGL `READY` event calls `text_enter_event()`, converts the
-entered text to strokes, stores it in `state.pending_text`, and opens the
+entered text to strokes, stores it in `state.pending_drawing`, and opens the
 scale/preview page.
 
 ### Colour selection
@@ -205,13 +206,17 @@ applies a visual highlight to the selected option. Selecting a colour does
 not currently update `state.dne_colour`; persistence and propagation to the
 home and erase pages are not implemented.
 
+### Drawing rendering
+
+`navigation.hpp` provides `render_drawing(parent, drawing, line_color)`. It
+fits the strokes to the canvas, centers them, and renders each stroke as an
+LVGL line. The line colour defaults to white; the drawing page uses grey for
+its pending-drawing preview.
+
 ### Scale and preview
 
 `pages/scale.hpp` includes helpers for previewing the pending drawing.
 
-- `render_drawing(parent, drawing)` calculates drawing bounds, scales the
-  strokes to fit inside the canvas with margin, and renders them as LVGL
-  lines.
 - page data tracks the numeric measurement, preview canvas, numpad state,
   drag state, and delete cleanup.
 - `update_measurement()` updates the visual measurement line and drag handles;

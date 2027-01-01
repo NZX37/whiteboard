@@ -3,6 +3,7 @@
 #include <lvgl.h>
 #include <algorithm>
 #include <cstdint>
+#include "ui/grid.hpp"
 #include "icons.hpp"
 #include "geometry/geometry.hpp"
 
@@ -26,8 +27,13 @@ enum class page : uint8_t;
 
 inline lv_obj_t *create_page(page target);
 
+// Navigation history: revisiting a page truncates the chain back to that
+// point so back always returns to the origin of the current chain.
+inline uint8_t nav_history[32] = {};
+inline int nav_history_len = 0;
+
 struct app_state {
-  geometry::drawing pending_text;
+  geometry::drawing pending_drawing;
   lv_color_t dne_colour = lv_color_hex(0xE52F32); // 4
   page last_page; // 1
   bool is_paused = false; // 1
@@ -59,6 +65,149 @@ lv_obj_t *make_icon(lv_obj_t *target, const lv_image_dsc_t *pic, int size) {
 }
 
 /**
+ * @brief Renders a drawing centred and scaled to fit an LVGL canvas.
+ *
+ * @param parent Canvas container.
+ * @param drawing Drawing containing individual pen strokes.
+ * @param line_color Colour used for the rendered strokes.
+ */
+inline void render_drawing(
+  lv_obj_t *parent,
+  const geometry::drawing &drawing,
+  lv_color_t line_color = lv_color_white()
+) {
+  Serial.println("ENTER render_drawing");
+  constexpr float margin = 12.0f;
+  constexpr int32_t line_width = 2;
+
+  if (drawing.empty()) return;
+
+  const geometry::bounds bounds =
+    geometry::calculate_bounds(drawing);
+
+  Serial.println("Bounds calculated");
+  Serial.printf(
+    "Bounds valid: %d | %.2f, %.2f to %.2f, %.2f\n",
+    bounds.valid,
+    bounds.min_x, bounds.min_y,
+    bounds.max_x, bounds.max_y
+  );
+
+  if (!bounds.valid) return;
+
+  const float canvas_width =
+    static_cast<float>(lv_obj_get_width(parent));
+  const float canvas_height =
+    static_cast<float>(lv_obj_get_height(parent));
+
+  Serial.printf(
+    "Canvas dimensions: %.1f x %.1f\n",
+    canvas_width,
+    canvas_height
+  );
+
+  const float drawing_width = bounds.width();
+  const float drawing_height = bounds.height();
+  const float available_width = canvas_width - 2.0f * margin;
+  const float available_height = canvas_height - 2.0f * margin;
+
+  if (available_width <= 0.0f || available_height <= 0.0f) {
+    Serial.println("ERROR: Canvas has no available drawing area");
+    return;
+  }
+
+  float scale = 1.0f;
+
+  if (drawing_width > 0.0f && drawing_height > 0.0f) {
+    scale = std::min(
+      available_width / drawing_width,
+      available_height / drawing_height
+    );
+  } else if (drawing_width > 0.0f) {
+    scale = available_width / drawing_width;
+  } else if (drawing_height > 0.0f) {
+    scale = available_height / drawing_height;
+  }
+
+  const float offset_x =
+    (canvas_width - drawing_width * scale) / 2.0f;
+  const float offset_y =
+    (canvas_height - drawing_height * scale) / 2.0f;
+
+  Serial.printf(
+    "Canvas: %.1f x %.1f\n"
+    "Scale: %.3f\n"
+    "Offset: %.1f, %.1f\n",
+    canvas_width,
+    canvas_height,
+    scale,
+    offset_x,
+    offset_y
+  );
+
+  for (const auto &stroke : drawing) {
+    Serial.printf(
+      "Stroke has %u points\n",
+      static_cast<unsigned>(stroke.size())
+    );
+
+    if (stroke.size() < 2) continue;
+
+    auto *points = new lv_point_precise_t[stroke.size()];
+
+    for (size_t i = 0; i < stroke.size(); i++) {
+      points[i].x =
+        offset_x + (stroke[i].x - bounds.min_x) * scale;
+      points[i].y =
+        offset_y + (stroke[i].y - bounds.min_y) * scale;
+    }
+
+    lv_obj_t *line = lv_line_create(parent);
+    Serial.println("LVGL line created");
+    Serial.printf(
+      "Line object: %d x %d\n",
+      static_cast<int>(lv_obj_get_width(line)),
+      static_cast<int>(lv_obj_get_height(line))
+    );
+
+    lv_obj_set_pos(line, 0, 0);
+    lv_obj_set_size(
+      line,
+      static_cast<int32_t>(canvas_width),
+      static_cast<int32_t>(canvas_height)
+    );
+    lv_obj_set_style_line_color(line, line_color, 0);
+    lv_obj_set_style_line_width(line, line_width, 0);
+    lv_obj_set_style_line_rounded(line, true, 0);
+    lv_line_set_points(
+      line,
+      points,
+      static_cast<uint32_t>(stroke.size())
+    );
+
+    Serial.printf(
+      "Canvas: %.0f x %.0f | Stroke: %u | First point: %.1f, %.1f\n",
+      canvas_width,
+      canvas_height,
+      static_cast<unsigned>(stroke.size()),
+      points[0].x,
+      points[0].y
+    );
+
+    lv_obj_add_event_cb(
+      line,
+      [](lv_event_t *event) {
+        delete[] static_cast<lv_point_precise_t *>(
+          lv_event_get_user_data(event)
+        );
+      },
+      LV_EVENT_DELETE,
+      points
+    );
+  }
+}
+
+/**
  * @brief Creates and loads the requested page, then records it as the last page.
  *
  * @param target Page to display.
@@ -68,6 +217,22 @@ lv_obj_t *make_icon(lv_obj_t *target, const lv_image_dsc_t *pic, int size) {
  * @endcode
  */
 inline void show_page(page target) {
+  // Manage navigation history: revisiting a page truncates the chain
+  // back to that point so back always returns to the origin.
+  uint8_t target_u8 = static_cast<uint8_t>(target);
+  int found = -1;
+  for (int i = 0; i < nav_history_len; i++) {
+    if (nav_history[i] == target_u8) {
+      found = i;
+      break;
+    }
+  }
+  if (found >= 0) {
+    nav_history_len = found + 1;
+  } else if (nav_history_len < 32) {
+    nav_history[nav_history_len++] = target_u8;
+  }
+
   lv_obj_t *screen = create_page(target);
 
   lv_obj_t *old_screen = lv_screen_active();
@@ -81,68 +246,6 @@ inline void show_page(page target) {
   }
 
   state.last_page = target;
-}
-
-struct grid_data {
-  int32_t *cols;
-  int32_t *rows;
-};
-
-/**
- * Frees the grid descriptor arrays when their screen is deleted.
-
- * This is registered automatically by make_grid().
- * @code
- * make_grid(screen, 2, 2);
- * // The arrays are freed when screen is deleted.
- * @endcode
- *
- * @param e LVGL deletion event.
- */
-inline void delete_grid(lv_event_t *e) {
-  auto *data = static_cast<grid_data *>(lv_event_get_user_data(e));
-
-  delete[] data->cols;
-  delete[] data->rows;
-  delete data;
-}
-
-/**
- * Creates a grid with dynamically sized rows and columns.
-
- * @code
- * make_grid(screen, 3, 2); // 3 columns and 2 rows
- * @endcode
- *
- * @param screen  LVGL object to apply the grid layout to.
- * @param col_num Number of columns.
- * @param row_num Number of rows.
- */
-inline void make_grid(lv_obj_t *screen, int col_num, int row_num) {
-  auto *data = new grid_data;
-
-  data->cols = new int32_t[col_num + 1];
-  data->rows = new int32_t[row_num + 1];
-
-  for (int i = 0; i < col_num; i++) {
-    data->cols[i] = LV_GRID_FR(1);
-  }
-  data->cols[col_num] = LV_GRID_TEMPLATE_LAST;
-
-  for (int i = 0; i < row_num; i++) {
-    data->rows[i] = LV_GRID_FR(1);
-  }
-  data->rows[row_num] = LV_GRID_TEMPLATE_LAST;
-
-  lv_obj_set_layout(screen, LV_LAYOUT_GRID);
-  lv_obj_set_grid_dsc_array(screen, data->cols, data->rows);
-
-  lv_obj_add_event_cb(
-    screen,
-    delete_grid,
-    LV_EVENT_DELETE,
-    data
-  );
 }
 
 /**

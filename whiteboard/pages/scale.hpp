@@ -2,176 +2,11 @@
 
 #include <lvgl.h>
 #include <cstdlib>
-#include <algorithm>
 #include <cmath>
 
 #include "../geometry/geometry.hpp"
 #include "../ui/nav_buttons.hpp"
 #include "../ui/numpad.hpp"
-
-/**
- * @brief Renders a drawing centred and scaled to fit the canvas.
- *
- * @param parent Canvas container.
- * @param drawing Drawing containing individual pen strokes.
- *
- * @code
- * render_drawing(data->canvas, state.pending_text);
- * @endcode
- */
-inline void render_drawing(
-  lv_obj_t *parent,
-  const geometry::drawing &drawing
-) {
-  Serial.println("ENTER render_drawing");
-  constexpr float margin = 12.0f;
-  constexpr int32_t line_width = 2;
-
-  if (drawing.empty()) return;
-
-  const geometry::bounds bounds =
-    geometry::calculate_bounds(drawing);
-
-  Serial.println("Bounds calculated");
-
-  Serial.printf(
-    "Bounds valid: %d | %.2f, %.2f to %.2f, %.2f\n",
-    bounds.valid,
-    bounds.min_x, bounds.min_y,
-    bounds.max_x, bounds.max_y
-  );
-
-  if (!bounds.valid) return;
-
-  const float canvas_width =
-    static_cast<float>(lv_obj_get_width(parent));
-
-  const float canvas_height =
-    static_cast<float>(lv_obj_get_height(parent));
-
-  Serial.printf(
-    "Canvas dimensions: %.1f x %.1f\n",
-    canvas_width,
-    canvas_height
-  );
-
-  const float drawing_width = bounds.width();
-  const float drawing_height = bounds.height();
-
-  const float available_width = canvas_width - 2.0f * margin;
-  const float available_height = canvas_height - 2.0f * margin;
-
-  if (available_width <= 0.0f || available_height <= 0.0f) {
-    Serial.println("ERROR: Canvas has no available drawing area");
-    return;
-  }
-
-  float scale = 1.0f;
-
-  if (drawing_width > 0.0f && drawing_height > 0.0f) {
-    scale = std::min(
-      available_width / drawing_width,
-      available_height / drawing_height
-    );
-  }
-  else if (drawing_width > 0.0f) {
-    scale = available_width / drawing_width;
-  }
-  else if (drawing_height > 0.0f) {
-    scale = available_height / drawing_height;
-  }
-
-  const float offset_x =
-    (canvas_width - drawing_width * scale) / 2.0f;
-
-  const float offset_y =
-    (canvas_height - drawing_height * scale) / 2.0f;
-
-  Serial.printf(
-    "Canvas: %.1f x %.1f\n"
-    "Scale: %.3f\n"
-    "Offset: %.1f, %.1f\n",
-    canvas_width,
-    canvas_height,
-    scale,
-    offset_x,
-    offset_y
-  );
-
-  for (const auto &stroke : drawing) {
-    Serial.printf(
-      "Stroke has %u points\n",
-      static_cast<unsigned>(stroke.size())
-    );
-
-    if (stroke.size() < 2) continue;
-
-    auto *points = new lv_point_precise_t[stroke.size()];
-
-    for (size_t i = 0; i < stroke.size(); i++) {
-      points[i].x =
-        offset_x + (stroke[i].x - bounds.min_x) * scale;
-
-      points[i].y =
-        offset_y + (stroke[i].y - bounds.min_y) * scale;
-    }
-
-    lv_obj_t *line = lv_line_create(parent);
-
-    Serial.println("LVGL line created");
-
-    Serial.printf(
-      "Line object: %d x %d\n",
-      static_cast<int>(lv_obj_get_width(line)),
-      static_cast<int>(lv_obj_get_height(line))
-    );
-
-    lv_obj_set_pos(line, 0, 0);
-    lv_obj_set_size(
-      line,
-      lv_obj_get_width(parent),
-      lv_obj_get_height(parent)
-    );
-
-    // The line's coordinate space must cover the entire canvas.
-    lv_obj_set_pos(line, 0, 0);
-    lv_obj_set_size(
-      line,
-      static_cast<int32_t>(canvas_width),
-      static_cast<int32_t>(canvas_height)
-    );
-
-    lv_obj_set_style_line_color(line, lv_color_white(), 0);
-    lv_obj_set_style_line_width(line, line_width, 0);
-    lv_obj_set_style_line_rounded(line, true, 0);
-
-    Serial.printf(
-      "Canvas: %.0f x %.0f | Stroke: %u | First point: %.1f, %.1f\n",
-      canvas_width,
-      canvas_height,
-      static_cast<unsigned>(stroke.size()),
-      points[0].x,
-      points[0].y
-    );
-
-    lv_line_set_points(
-      line,
-      points,
-      static_cast<uint32_t>(stroke.size())
-    );
-
-    lv_obj_add_event_cb(
-      line,
-      [](lv_event_t *event) {
-        delete[] static_cast<lv_point_precise_t *>(
-          lv_event_get_user_data(event)
-        );
-      },
-      LV_EVENT_DELETE,
-      points
-    );
-  }
-}
 
 inline constexpr int32_t touchsize = 50;
 
@@ -306,6 +141,7 @@ namespace scale_page {
 
     result.known_length_mm = centimetres * 10.0f;
     result.valid = true;
+    show_page(page::drawing);
   }
 
   /**
@@ -362,6 +198,8 @@ namespace scale_page {
  * @endcode
  */
 inline lv_obj_t *create_scale() {
+  page last_page = state.last_page;
+
   using namespace scale_page;
 
   lv_obj_t *screen = lv_obj_create(nullptr);
@@ -412,7 +250,7 @@ inline lv_obj_t *create_scale() {
     72,
     24,
     &undo,
-    state.last_page
+    last_page
   );
 
   lv_obj_t *title = lv_label_create(header);
@@ -613,7 +451,7 @@ inline lv_obj_t *create_scale() {
   // Resolve the final flex sizes before positioning canvas content.
   lv_obj_update_layout(screen);
 
-  render_drawing(data->canvas, state.pending_text);
+  render_drawing(data->canvas, state.pending_drawing);
 
   // Initial measurement line.
   const int32_t canvas_width =

@@ -8,6 +8,7 @@
 enum class page : uint8_t {
   cal,
   draw,
+  drawing,
   erase,
   home,
   hw,
@@ -23,6 +24,7 @@ enum class page : uint8_t {
 
 #include "pages/cal.hpp"
 #include "pages/draw.hpp"
+#include "pages/drawing.hpp"
 #include "pages/erase.hpp"
 #include "pages/home.hpp"
 #include "pages/hw.hpp"
@@ -37,6 +39,7 @@ enum class page : uint8_t {
 
 inline lv_obj_t *create_cal();
 inline lv_obj_t *create_draw();
+inline lv_obj_t *create_drawing();
 inline lv_obj_t *create_erase();
 inline lv_obj_t *create_home();
 inline lv_obj_t *create_hw();
@@ -58,6 +61,9 @@ inline lv_obj_t *create_page(page target) {
       break;
     case page::draw:
       screen = create_draw();
+      break;
+    case page::drawing:
+      screen = create_drawing();
       break;
     case page::erase:
       screen = create_erase();

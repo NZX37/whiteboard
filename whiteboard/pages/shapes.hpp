@@ -38,7 +38,7 @@ inline lv_obj_t *create_shapes() {
   lv_obj_add_event_cb(
     circle_btn,
     [](lv_event_t *event) {
-      state.pending_text = {
+      state.pending_drawing = {
         geometry::make_circle({0.0f, 0.0f}, 50)
       };
     },
@@ -59,7 +59,7 @@ inline lv_obj_t *create_shapes() {
   lv_obj_add_event_cb(
     hexagon_btn,
     [](lv_event_t *event) {
-      state.pending_text = {
+      state.pending_drawing = {
         geometry::make_hexagon({0.0f, 0.0f})
       };
     },

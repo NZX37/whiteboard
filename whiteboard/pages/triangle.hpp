@@ -141,7 +141,7 @@ inline void triangle_confirm_event(lv_event_t *e) {
   if (!std::isfinite(height) || !std::isfinite(apex_x)) return;
   if (height <= 0.0f) return;
 
-  state.pending_text = {
+  state.pending_drawing = {
     geometry::stroke{
       {0.0f, height},
       {apex_x, 0.0f},

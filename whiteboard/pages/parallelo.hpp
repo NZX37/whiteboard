@@ -248,7 +248,7 @@ inline void parallelogram_confirm_event(lv_event_t *e) {
   const float bottom_left_x = -min_x;
   const float top_left_x = bottom_left_x + offset;
 
-  state.pending_text = {
+  state.pending_drawing = {
     geometry::stroke{
       {top_left_x, 0.0f},
       {top_left_x + width, 0.0f},

@@ -321,7 +321,7 @@ inline void cal_confirm_event(lv_event_t *event) {
 
   if (calendar.empty()) return;
 
-  state.pending_text = std::move(calendar);
+  state.pending_drawing = std::move(calendar);
 
   show_page(page::scale);
 }

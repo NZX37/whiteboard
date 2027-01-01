@@ -108,6 +108,26 @@ inline void back_button_event(lv_event_t *e) {
 }
 
 /**
+ * Pops the current page off the navigation history and returns to the
+ * previous page in the chain.
+ *
+ * Used by make_back_btn() so that back always returns to the page where the
+ * current navigation chain started, rather than the immediately preceding
+ * page when a page has been revisited.
+ *
+ * @param e LVGL click event (unused).
+ */
+inline void nav_back_event(lv_event_t *e) {
+  (void)e;
+  if (nav_history_len > 0) {
+    nav_history_len--;
+  }
+  if (nav_history_len > 0) {
+    show_page(static_cast<page>(nav_history[nav_history_len - 1]));
+  }
+}
+
+/**
  * Creates a navigation button containing a Lucide icon.
 
  * @code
@@ -130,13 +150,14 @@ inline lv_obj_t *make_back_btn(
   const lv_image_dsc_t *icon,
   page target
 ) {
+  (void)target;
   lv_obj_t *btn = make_control_btn(parent, w, h, icon);
 
   lv_obj_add_event_cb(
     btn,
-    back_button_event,
+    nav_back_event,
     LV_EVENT_CLICKED,
-    reinterpret_cast<void *>(static_cast<uintptr_t>(target))
+    nullptr
   );
 
   return btn;
@@ -165,6 +186,7 @@ inline lv_obj_t *make_back_btn(
   const char *text,
   page target
 ) {
+  (void)target;
   lv_obj_t *btn = make_control_btn(parent, w, h, text);
 
   lv_obj_set_style_text_font(
@@ -175,9 +197,9 @@ inline lv_obj_t *make_back_btn(
 
   lv_obj_add_event_cb(
     btn,
-    back_button_event,
+    nav_back_event,
     LV_EVENT_CLICKED,
-    reinterpret_cast<void *>(static_cast<uintptr_t>(target))
+    nullptr
   );
 
   return btn;

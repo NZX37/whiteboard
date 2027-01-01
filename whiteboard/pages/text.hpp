@@ -15,12 +15,12 @@ inline void text_enter_event(lv_event_t *event) {
     lv_event_get_user_data(event)
   );
 
-  state.pending_text = geometry::fonts::make_text(
+  state.pending_drawing = geometry::fonts::make_text(
     lv_textarea_get_text(textarea),
     20.0f
   );
 
-  Serial.printf("Generated %u strokes\n", static_cast<unsigned>(state.pending_text.size()));
+  Serial.printf("Generated %u strokes\n", static_cast<unsigned>(state.pending_drawing.size()));
 
   show_page(page::scale);
 }

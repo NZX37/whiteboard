@@ -1,0 +1,22 @@
+{
+  "configurations": [
+    {
+      "name": "ESP32",
+      "includePath": [
+        "${env:LOCALAPPDATA}/Arduino15/packages/esp32/**",
+        "${env:USERPROFILE}/Documents/Arduino/libraries/**",
+        "${workspaceFolder}/**"
+      ],
+      "defines": [
+        "ARDUINO=10607",
+        "ARDUINO_ARCH_ESP32",
+        "ARDUINO_ESP32_DEV"
+      ],
+      "compilerPath": "${env:LOCALAPPDATA}/Arduino15/packages/esp32/tools/esp-x32/2512/bin/xtensa-esp32-elf-g++.exe",
+      "cStandard": "c17",
+      "cppStandard": "c++17",
+      "intelliSenseMode": "gcc-x64"
+    }
+  ],
+  "version": 4
+}

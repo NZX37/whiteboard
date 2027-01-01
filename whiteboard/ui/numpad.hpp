@@ -93,6 +93,47 @@ inline void numpad_select_textarea_event(lv_event_t *e) {
 }
 
 /**
+ * @brief Applies the standard blinking cursor style to a textarea.
+ *
+ * @param textarea Textarea to style.
+ *
+ * @code
+ * numpad_style_textarea(data->year);
+ * @endcode
+ */
+inline void numpad_style_textarea(lv_obj_t *textarea) {
+  lv_obj_set_style_bg_opa(
+    textarea,
+    LV_OPA_TRANSP,
+    LV_PART_CURSOR | LV_STATE_FOCUSED
+  );
+
+  lv_obj_set_style_border_side(
+    textarea,
+    LV_BORDER_SIDE_LEFT,
+    LV_PART_CURSOR | LV_STATE_FOCUSED
+  );
+
+  lv_obj_set_style_border_width(
+    textarea,
+    2,
+    LV_PART_CURSOR | LV_STATE_FOCUSED
+  );
+
+  lv_obj_set_style_border_color(
+    textarea,
+    lv_color_white(),
+    LV_PART_CURSOR | LV_STATE_FOCUSED
+  );
+
+  lv_obj_set_style_anim_time(
+    textarea,
+    500,
+    LV_PART_CURSOR | LV_STATE_FOCUSED
+  );
+}
+
+/**
  * @brief Registers a textarea as an input for the numpad.
  *
  * @param data Numpad state.
@@ -108,6 +149,8 @@ inline void numpad_attach_textarea(
   lv_obj_t *textarea
 ) {
   if (!data || !textarea) return;
+
+  numpad_style_textarea(textarea);
 
   lv_obj_add_event_cb(
     textarea,

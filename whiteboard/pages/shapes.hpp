@@ -1,6 +1,7 @@
 #pragma once
 
 #include <lvgl.h>
+#include "../geometry/geometry.hpp"
 
 inline lv_obj_t *create_shapes() {
   lv_obj_t *screen = lv_obj_create(nullptr);
@@ -24,7 +25,7 @@ inline lv_obj_t *create_shapes() {
 
   lv_obj_set_grid_dsc_array(screen, col_dsc, row_dsc);
 
-  make_btn(
+  lv_obj_t *circle_btn = make_btn(
     screen,
     0,
     0,
@@ -33,8 +34,19 @@ inline lv_obj_t *create_shapes() {
     &lv_font_montserrat_20,
     page::scale
   );
+  
+  lv_obj_add_event_cb(
+    circle_btn,
+    [](lv_event_t *event) {
+      state.pending_text = {
+        geometry::make_circle({0.0f, 0.0f}, 50)
+      };
+    },
+    LV_EVENT_PRESSED,
+    nullptr
+  );
 
-  make_btn(
+  lv_obj_t *hexagon_btn = make_btn(
     screen,
     1,
     0,
@@ -42,6 +54,17 @@ inline lv_obj_t *create_shapes() {
     "Hexagon",
     &lv_font_montserrat_20,
     page::scale
+  );
+  
+  lv_obj_add_event_cb(
+    hexagon_btn,
+    [](lv_event_t *event) {
+      state.pending_text = {
+        geometry::make_hexagon({0.0f, 0.0f})
+      };
+    },
+    LV_EVENT_PRESSED,
+    nullptr
   );
 
   make_btn(
@@ -69,7 +92,7 @@ inline lv_obj_t *create_shapes() {
     32,
     32,
     &undo,
-    page::draw
+    page::templates
   );
 
   lv_obj_add_flag(back, LV_OBJ_FLAG_IGNORE_LAYOUT);

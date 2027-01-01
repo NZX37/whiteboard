@@ -1,0 +1,10 @@
+{
+    "configuration": "JTAGAdapter=default,PSRAM=disabled,PartitionScheme=default,CPUFreq=240,FlashMode=qio,FlashFreq=80,FlashSize=4M,UploadSpeed=115200,LoopCore=1,EventsCore=1,DebugLevel=none,EraseFlash=none,ZigbeeMode=default",
+    "board": "esp32:esp32:esp32",
+    "port": "COM4",
+    "programmer": "esptool",
+    "sketch": "whiteboard\\whiteboard.ino",
+    "output": "./.arduino-build",
+    "arduino.useArduinoCli": true,
+    "arduino.logLevel": "verbose"
+}

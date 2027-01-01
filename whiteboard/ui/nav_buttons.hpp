@@ -25,11 +25,11 @@
  * @return The button.
  */
 inline lv_obj_t *make_btn(
-  lv_obj_t *screen, 
-  int pos_x, 
-  int pos_y, 
-  const lv_image_dsc_t *pic, 
-  const char *label_text, 
+  lv_obj_t *screen,
+  int pos_x,
+  int pos_y,
+  const lv_image_dsc_t *pic,
+  const char *label_text,
   const lv_font_t *font,
   page target
 ) {

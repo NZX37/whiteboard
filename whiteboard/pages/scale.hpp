@@ -23,6 +23,7 @@ inline void render_drawing(
   lv_obj_t *parent,
   const geometry::drawing &drawing
 ) {
+  Serial.println("ENTER render_drawing");
   constexpr float margin = 12.0f;
   constexpr int32_t line_width = 2;
 
@@ -30,6 +31,15 @@ inline void render_drawing(
 
   const geometry::bounds bounds =
     geometry::calculate_bounds(drawing);
+
+  Serial.println("Bounds calculated");
+
+  Serial.printf(
+    "Bounds valid: %d | %.2f, %.2f to %.2f, %.2f\n",
+    bounds.valid,
+    bounds.min_x, bounds.min_y,
+    bounds.max_x, bounds.max_y
+  );
 
   if (!bounds.valid) return;
 
@@ -39,6 +49,12 @@ inline void render_drawing(
   const float canvas_height =
     static_cast<float>(lv_obj_get_height(parent));
 
+  Serial.printf(
+    "Canvas dimensions: %.1f x %.1f\n",
+    canvas_width,
+    canvas_height
+  );
+
   const float drawing_width = bounds.width();
   const float drawing_height = bounds.height();
 
@@ -46,6 +62,7 @@ inline void render_drawing(
   const float available_height = canvas_height - 2.0f * margin;
 
   if (available_width <= 0.0f || available_height <= 0.0f) {
+    Serial.println("ERROR: Canvas has no available drawing area");
     return;
   }
 
@@ -70,7 +87,23 @@ inline void render_drawing(
   const float offset_y =
     (canvas_height - drawing_height * scale) / 2.0f;
 
+  Serial.printf(
+    "Canvas: %.1f x %.1f\n"
+    "Scale: %.3f\n"
+    "Offset: %.1f, %.1f\n",
+    canvas_width,
+    canvas_height,
+    scale,
+    offset_x,
+    offset_y
+  );
+
   for (const auto &stroke : drawing) {
+    Serial.printf(
+      "Stroke has %u points\n",
+      static_cast<unsigned>(stroke.size())
+    );
+
     if (stroke.size() < 2) continue;
 
     auto *points = new lv_point_precise_t[stroke.size()];
@@ -84,6 +117,8 @@ inline void render_drawing(
     }
 
     lv_obj_t *line = lv_line_create(parent);
+
+    Serial.println("LVGL line created");
 
     Serial.printf(
       "Line object: %d x %d\n",
@@ -138,6 +173,8 @@ inline void render_drawing(
   }
 }
 
+inline constexpr int32_t touchsize = 50;
+
 /**
  * @brief Stores the result of a known-length calibration.
  *
@@ -179,6 +216,8 @@ namespace scale_page {
    * @param data Calibration page state.
    */
   inline void update_measurement(page_data *data) {
+    constexpr int hitbox = touchsize / 2;
+
     lv_line_set_points(
       data->measurement_line,
       data->measurement_points,
@@ -188,8 +227,8 @@ namespace scale_page {
     for (uint8_t i = 0; i < 2; i++) {
       lv_obj_set_pos(
         data->handles[i],
-        static_cast<int32_t>(data->measurement_points[i].x) - 5,
-        static_cast<int32_t>(data->measurement_points[i].y) - 5
+        static_cast<int32_t>(data->measurement_points[i].x) - hitbox,
+        static_cast<int32_t>(data->measurement_points[i].y) - hitbox
       );
     }
   }
@@ -310,8 +349,10 @@ namespace scale_page {
 /**
  * @brief Creates the known-length scale calibration page.
  *
- * The user enters a physical length in centimetres and positions
- * the two endpoints of a reference line on the canvas.
+ * The page uses Flex layouts:
+ * - Header: back button and title.
+ * - Main area: drawing canvas and control panel.
+ * - Control panel: length input, numeric keypad and Done button.
  *
  * @return The newly created screen.
  *
@@ -329,6 +370,16 @@ inline lv_obj_t *create_scale() {
 
   lv_obj_set_style_border_width(screen, 0, 0);
   lv_obj_set_style_pad_all(screen, 0, 0);
+  lv_obj_set_style_pad_gap(screen, 0, 0);
+
+  lv_obj_set_layout(screen, LV_LAYOUT_FLEX);
+  lv_obj_set_flex_flow(screen, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_flex_align(
+    screen,
+    LV_FLEX_ALIGN_START,
+    LV_FLEX_ALIGN_CENTER,
+    LV_FLEX_ALIGN_CENTER
+  );
 
   auto *data = new page_data{};
 
@@ -339,129 +390,107 @@ inline lv_obj_t *create_scale() {
     data
   );
 
-  // Back button
-  lv_obj_t *back = make_back_btn(
-    screen,
+  // Header.
+  lv_obj_t *header = lv_obj_create(screen);
+
+  lv_obj_set_size(header, LV_PCT(100), 32);
+  lv_obj_set_style_pad_all(header, 0, 0);
+  lv_obj_set_style_border_width(header, 0, 0);
+  lv_obj_set_style_bg_opa(header, LV_OPA_TRANSP, 0);
+
+  lv_obj_set_layout(header, LV_LAYOUT_FLEX);
+  lv_obj_set_flex_flow(header, LV_FLEX_FLOW_ROW);
+  lv_obj_set_flex_align(
+    header,
+    LV_FLEX_ALIGN_START,
+    LV_FLEX_ALIGN_CENTER,
+    LV_FLEX_ALIGN_CENTER
+  );
+
+  make_back_btn(
+    header,
     72,
     24,
     &undo,
     state.last_page
   );
 
-  lv_obj_set_pos(back, 1, 1);
-
-  // Title
-  lv_obj_t *title = lv_label_create(screen);
+  lv_obj_t *title = lv_label_create(header);
 
   lv_label_set_text(title, "Place line on a known length");
   lv_obj_set_style_text_color(title, lv_color_white(), 0);
   lv_obj_set_style_text_font(title, &lv_font_montserrat_14, 0);
-  lv_obj_align(title, LV_ALIGN_TOP_MID, 35, 5);
+  lv_obj_set_style_text_align(title, LV_TEXT_ALIGN_CENTER, 0);
+  lv_obj_set_flex_grow(title, 1);
 
-  // Canvas
-  data->canvas = lv_obj_create(screen);
+  // Main content.
+  lv_obj_t *content = lv_obj_create(screen);
 
-  lv_obj_set_size(data->canvas, 200, 208);
-  lv_obj_set_pos(data->canvas, 0, 32);
+  lv_obj_set_size(content, LV_PCT(100), 0);
+  lv_obj_set_flex_grow(content, 1);
 
-  lv_obj_set_style_bg_color(data->canvas, lv_color_black(), 0);
+  lv_obj_set_style_pad_all(content, 0, 0);
+  lv_obj_set_style_pad_gap(content, 2, 0);
+  lv_obj_set_style_border_width(content, 0, 0);
+  lv_obj_set_style_bg_opa(content, LV_OPA_TRANSP, 0);
+
+  lv_obj_set_layout(content, LV_LAYOUT_FLEX);
+  lv_obj_set_flex_flow(content, LV_FLEX_FLOW_ROW);
+  lv_obj_set_flex_align(
+    content,
+    LV_FLEX_ALIGN_START,
+    LV_FLEX_ALIGN_START,
+    LV_FLEX_ALIGN_CENTER
+  );
+
+  // Drawing canvas.
+  data->canvas = lv_obj_create(content);
+
+  lv_obj_set_size(data->canvas, 0, LV_PCT(100));
+  lv_obj_set_flex_grow(data->canvas, 1);
+
+  lv_obj_set_style_bg_color(
+    data->canvas,
+    lv_color_black(),
+    0
+  );
   lv_obj_set_style_bg_opa(data->canvas, LV_OPA_COVER, 0);
-  lv_obj_set_style_border_color(data->canvas, lv_color_white(), 0);
+  lv_obj_set_style_border_color(
+    data->canvas,
+    lv_color_white(),
+    0
+  );
   lv_obj_set_style_border_width(data->canvas, 1, 0);
   lv_obj_set_style_radius(data->canvas, 0, 0);
   lv_obj_set_style_pad_all(data->canvas, 0, 0);
 
-  Serial.printf("Rendered %u strokes\n", static_cast<unsigned>(state.pending_text.size()));
+  lv_obj_clear_flag(data->canvas, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scrollbar_mode(
+    data->canvas,
+    LV_SCROLLBAR_MODE_OFF
+  );
+
+  // Calculate the canvas dimensions before rendering.
+  lv_obj_update_layout(screen);
 
   render_drawing(data->canvas, state.pending_text);
 
-  // House preview
-  const lv_color_t white = lv_color_white();
+  // Initial measurement line.
+  const int32_t canvas_width =
+    lv_obj_get_width(data->canvas);
 
-  // data->house_points[0][0] = {38, 53};
-  // data->house_points[0][1] = {94, 20};
+  const int32_t canvas_height =
+    lv_obj_get_height(data->canvas);
 
-  // data->house_points[1][0] = {94, 20};
-  // data->house_points[1][1] = {150, 53};
+  data->measurement_points[0] = {
+    canvas_width * 0.19f,
+    canvas_height * 0.78f
+  };
 
-  // data->house_points[2][0] = {38, 53};
-  // data->house_points[2][1] = {150, 53};
-
-  // data->house_points[3][0] = {39, 65};
-  // data->house_points[3][1] = {149, 65};
-
-  // data->house_points[4][0] = {39, 65};
-  // data->house_points[4][1] = {39, 144};
-
-  // data->house_points[5][0] = {39, 144};
-  // data->house_points[5][1] = {149, 144};
-
-  // for (uint8_t i = 0; i < 6; i++) {
-  //   data->house_lines[i] = make_page_line(
-  //     data->canvas,
-  //     data->house_points[i],
-  //     white,
-  //     2
-  //   );
-  // }
-
-  // // Right wall
-  // static lv_point_precise_t right_wall[] = {
-  //   {149, 65},
-  //   {149, 144}
-  // };
-
-  // make_page_line(data->canvas, right_wall, white, 2);
-
-  // // Door
-  // static lv_point_precise_t door_left[] = {
-  //   {85, 144},
-  //   {85, 97}
-  // };
-
-  // static lv_point_precise_t door_top[] = {
-  //   {85, 97},
-  //   {105, 97}
-  // };
-
-  // static lv_point_precise_t door_right[] = {
-  //   {105, 97},
-  //   {105, 144}
-  // };
-
-  // make_page_line(data->canvas, door_left, white, 2);
-  // make_page_line(data->canvas, door_top, white, 2);
-  // make_page_line(data->canvas, door_right, white, 2);
-
-  // // Window
-  // static lv_point_precise_t window_top[] = {
-  //   {51, 81},
-  //   {74, 81}
-  // };
-
-  // static lv_point_precise_t window_right[] = {
-  //   {74, 81},
-  //   {74, 104}
-  // };
-
-  // static lv_point_precise_t window_bottom[] = {
-  //   {74, 104},
-  //   {51, 104}
-  // };
-
-  // static lv_point_precise_t window_left[] = {
-  //   {51, 104},
-  //   {51, 81}
-  // };
-
-  // make_page_line(data->canvas, window_top, white, 2);
-  // make_page_line(data->canvas, window_right, white, 2);
-  // make_page_line(data->canvas, window_bottom, white, 2);
-  // make_page_line(data->canvas, window_left, white, 2);
-
-  // Measurement line
-  data->measurement_points[0] = {38, 162};
-  data->measurement_points[1] = {150, 162};
+  data->measurement_points[1] = {
+    canvas_width * 0.75f,
+    canvas_height * 0.78f
+  };
 
   data->measurement_line = make_page_line(
     data->canvas,
@@ -470,18 +499,78 @@ inline lv_obj_t *create_scale() {
     3
   );
 
-  // Draggable endpoints
+  // Draggable endpoints.
   for (uint8_t i = 0; i < 2; i++) {
+    constexpr int visualsize = 10;
+
     data->handles[i] = lv_button_create(data->canvas);
 
-    lv_obj_set_size(data->handles[i], 10, 10);
-    lv_obj_set_style_radius(data->handles[i], 0, 0);
-    lv_obj_set_style_bg_color(
+    lv_obj_set_size(
       data->handles[i],
+      touchsize,
+      touchsize
+    );
+
+    lv_obj_set_style_bg_opa(
+      data->handles[i],
+      LV_OPA_TRANSP,
+      0
+    );
+
+    lv_obj_set_style_border_width(
+      data->handles[i],
+      0,
+      0
+    );
+
+    lv_obj_set_style_shadow_width(
+      data->handles[i],
+      0,
+      0
+    );
+
+    lv_obj_set_style_pad_all(
+      data->handles[i],
+      0,
+      0
+    );
+
+    lv_obj_t *indicator = lv_obj_create(data->handles[i]);
+
+    lv_obj_set_size(
+      indicator,
+      visualsize,
+      visualsize
+    );
+
+    lv_obj_center(indicator);
+
+    lv_obj_set_style_radius(indicator, 0, 0);
+    lv_obj_set_style_bg_color(
+      indicator,
       lv_color_hex(0x2878E8),
       0
     );
-    lv_obj_set_style_border_width(data->handles[i], 0, 0);
+    lv_obj_set_style_bg_opa(
+      indicator,
+      LV_OPA_COVER,
+      0
+    );
+    lv_obj_set_style_border_width(
+      indicator,
+      0,
+      0
+    );
+    lv_obj_set_style_pad_all(
+      indicator,
+      0,
+      0
+    );
+
+    lv_obj_clear_flag(
+      indicator,
+      LV_OBJ_FLAG_CLICKABLE
+    );
 
     lv_obj_add_event_cb(
       data->handles[i],
@@ -493,59 +582,137 @@ inline lv_obj_t *create_scale() {
 
   update_measurement(data);
 
-  // Length input
-  data->textarea = lv_textarea_create(screen);
+  // Right-hand control panel.
+  lv_obj_t *controls = lv_obj_create(content);
+
+  lv_obj_set_size(controls, 116, LV_PCT(100));
+
+  lv_obj_set_style_pad_all(controls, 2, 0);
+  lv_obj_set_style_pad_gap(controls, 2, 0);
+  lv_obj_set_style_border_width(controls, 0, 0);
+  lv_obj_set_style_bg_opa(controls, LV_OPA_TRANSP, 0);
+
+  lv_obj_set_layout(controls, LV_LAYOUT_FLEX);
+  lv_obj_set_flex_flow(controls, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_flex_align(
+    controls,
+    LV_FLEX_ALIGN_START,
+    LV_FLEX_ALIGN_CENTER,
+    LV_FLEX_ALIGN_CENTER
+  );
+
+  // Length input row.
+  lv_obj_t *input_row = lv_obj_create(controls);
+
+  lv_obj_set_size(input_row, LV_PCT(100), 27);
+
+  lv_obj_set_style_pad_all(input_row, 0, 0);
+  lv_obj_set_style_border_width(input_row, 0, 0);
+  lv_obj_set_style_bg_opa(input_row, LV_OPA_TRANSP, 0);
+
+  lv_obj_set_layout(input_row, LV_LAYOUT_FLEX);
+  lv_obj_set_flex_flow(input_row, LV_FLEX_FLOW_ROW);
+  lv_obj_set_flex_align(
+    input_row,
+    LV_FLEX_ALIGN_START,
+    LV_FLEX_ALIGN_CENTER,
+    LV_FLEX_ALIGN_CENTER
+  );
+
+  data->textarea = lv_textarea_create(input_row);
 
   lv_obj_set_size(data->textarea, 78, 27);
-  lv_obj_set_pos(data->textarea, 208, 32);
 
   lv_textarea_set_one_line(data->textarea, true);
   lv_textarea_set_text(data->textarea, "120");
 
-  lv_obj_set_style_bg_color(data->textarea, lv_color_black(), 0);
-  lv_obj_set_style_bg_opa(data->textarea, LV_OPA_COVER, 0);
-  lv_obj_set_style_text_color(data->textarea, white, 0);
-  lv_obj_set_style_border_color(data->textarea, white, 0);
-  lv_obj_set_style_border_width(data->textarea, 1, 0);
-  lv_obj_set_style_radius(data->textarea, 0, 0);
+  lv_obj_set_style_bg_color(
+    data->textarea,
+    lv_color_black(),
+    0
+  );
+  lv_obj_set_style_bg_opa(
+    data->textarea,
+    LV_OPA_COVER,
+    0
+  );
+  lv_obj_set_style_text_color(
+    data->textarea,
+    lv_color_white(),
+    0
+  );
+  lv_obj_set_style_border_color(
+    data->textarea,
+    lv_color_white(),
+    0
+  );
+  lv_obj_set_style_border_width(
+    data->textarea,
+    1,
+    0
+  );
 
-  // Unit
-  lv_obj_t *unit = lv_label_create(screen);
+  numpad_style_textarea(data->textarea);
+
+  lv_obj_t *unit = lv_label_create(input_row);
 
   lv_label_set_text(unit, "cm");
-  lv_obj_set_style_text_color(unit, white, 0);
-  lv_obj_set_style_text_font(unit, &lv_font_montserrat_14, 0);
-  lv_obj_set_size(unit, 32, 27);
-  lv_obj_set_style_border_color(unit, white, 0);
-  lv_obj_set_style_border_width(unit, 1, 0);
-  lv_obj_set_style_text_align(unit, LV_TEXT_ALIGN_CENTER, 0);
-  lv_obj_align_to(unit, data->textarea, LV_ALIGN_OUT_RIGHT_MID, 0, 0);
+  lv_obj_set_style_text_color(
+    unit,
+    lv_color_white(),
+    0
+  );
+  lv_obj_set_style_text_font(
+    unit,
+    &lv_font_montserrat_14,
+    0
+  );
+  lv_obj_set_style_text_align(
+    unit,
+    LV_TEXT_ALIGN_CENTER,
+    0
+  );
 
-  // Numeric keypad
+  lv_obj_set_flex_grow(unit, 1);
+
+  // Numeric keypad.
   data->numpad = make_numpad(
-    screen,
+    controls,
     data->textarea,
     112,
     134
   );
 
-  lv_obj_set_pos(data->numpad->container, 208, 64);
-
-  // Done button
-  lv_obj_t *done = lv_button_create(screen);
+  // Done button.
+  lv_obj_t *done = lv_button_create(controls);
 
   lv_obj_set_size(done, 112, 32);
-  lv_obj_set_pos(done, 208, 208);
 
-  lv_obj_set_style_bg_color(done, white, 0);
-  lv_obj_set_style_bg_opa(done, LV_OPA_COVER, 0);
-  lv_obj_set_style_radius(done, 0, 0);
-  lv_obj_set_style_border_width(done, 0, 0);
+  lv_obj_set_style_bg_color(
+    done,
+    lv_color_white(),
+    0
+  );
+  lv_obj_set_style_bg_opa(
+    done,
+    LV_OPA_COVER,
+    0
+  );
+  lv_obj_set_style_border_width(
+    done,
+    0,
+    0
+  );
 
   lv_obj_t *done_label = lv_label_create(done);
 
   lv_label_set_text(done_label, "Done");
-  lv_obj_set_style_text_color(done_label, lv_color_black(), 0);
+  lv_obj_set_style_text_color(
+    done_label,
+    lv_color_black(),
+    0
+  );
+
   lv_obj_center(done_label);
 
   lv_obj_add_event_cb(

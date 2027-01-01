@@ -5,6 +5,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include "../ui/numpad.hpp"
+#include "../geometry/geometry.hpp"
 
 /**
  * @brief Stores the UI elements and state required by the triangle page.
@@ -82,6 +83,74 @@ inline void triangle_angle_event(lv_event_t *e) {
   );
 
   triangle_update(data);
+}
+
+/**
+ * @brief Generates the configured triangle and opens the scale page.
+ *
+ * @param e LVGL click event containing the triangle page data.
+ *
+ * @code
+ * lv_obj_add_event_cb(
+ *   confirm,
+ *   triangle_confirm_event,
+ *   LV_EVENT_CLICKED,
+ *   data
+ * );
+ * @endcode
+ */
+inline void triangle_confirm_event(lv_event_t *e) {
+  auto *data = static_cast<triangle_page_data *>(
+    lv_event_get_user_data(e)
+  );
+
+  if (data == nullptr) return;
+
+  const float angle1 = strtof(
+    lv_textarea_get_text(data->angle1),
+    nullptr
+  );
+
+  const float angle2 = strtof(
+    lv_textarea_get_text(data->angle2),
+    nullptr
+  );
+
+  if (!std::isfinite(angle1) || !std::isfinite(angle2)) return;
+  if (angle1 <= 0.0f || angle2 <= 0.0f) return;
+  if (angle1 + angle2 >= 180.0f) return;
+
+  constexpr float pi = 3.14159265358979323846f;
+  constexpr float base = 110.0f;
+
+  const float ar = angle1 * pi / 180.0f;
+  const float br = angle2 * pi / 180.0f;
+
+  const float tan_a = tanf(ar);
+  const float tan_b = tanf(br);
+
+  if (std::abs(tan_a) < 0.0001f) return;
+  if (std::abs(tan_b) < 0.0001f) return;
+
+  const float height = base / (
+    1.0f / tan_a + 1.0f / tan_b
+  );
+
+  const float apex_x = height / tan_a;
+
+  if (!std::isfinite(height) || !std::isfinite(apex_x)) return;
+  if (height <= 0.0f) return;
+
+  state.pending_text = {
+    geometry::stroke{
+      {0.0f, height},
+      {apex_x, 0.0f},
+      {base, height},
+      {0.0f, height}
+    }
+  };
+
+  show_page(page::scale);
 }
 
 /**
@@ -333,60 +402,28 @@ inline lv_obj_t *create_triangle() {
     lv_obj_set_style_text_color(input, lv_color_white(), 0);
     lv_obj_set_style_border_color(input, lv_color_white(), 0);
     lv_obj_set_style_border_width(input, 1, 0);
-    lv_obj_set_style_radius(input, 0, 0);
+    // lv_obj_set_style_radius(input, 0, 0);
     lv_obj_set_style_pad_all(input, 3, 0);
-
-    // Blinking cursor styling
-    lv_obj_set_style_bg_opa(
-      input,
-      LV_OPA_TRANSP,
-      LV_PART_CURSOR | LV_STATE_FOCUSED
-    );
-
-    lv_obj_set_style_border_side(
-      input,
-      LV_BORDER_SIDE_LEFT,
-      LV_PART_CURSOR | LV_STATE_FOCUSED
-    );
-
-    lv_obj_set_style_border_width(
-      input,
-      2,
-      LV_PART_CURSOR | LV_STATE_FOCUSED
-    );
-
-    lv_obj_set_style_border_color(
-      input,
-      lv_color_white(),
-      LV_PART_CURSOR | LV_STATE_FOCUSED
-    );
-
-    lv_obj_set_style_anim_time(
-      input,
-      500,
-      LV_PART_CURSOR | LV_STATE_FOCUSED
-    );
   }
 
   // Confirm button
   lv_obj_t *confirm = lv_button_create(input_area);
   lv_obj_set_size(confirm, LV_PCT(100), 28);
 
-  lv_obj_set_style_bg_color(
+  
+  lv_obj_add_event_cb(
     confirm,
-    lv_color_white(),
-    0
+    triangle_confirm_event,
+    LV_EVENT_CLICKED,
+    data
   );
 
   lv_obj_t *confirm_label = lv_label_create(confirm);
   lv_label_set_text(confirm_label, "Confirm");
   lv_obj_center(confirm_label);
-
-  lv_obj_set_style_text_color(
-    confirm_label,
-    lv_color_black(),
-    0
-  );
+  
+  lv_obj_set_style_bg_color(confirm, lv_color_white(), 0);
+  lv_obj_set_style_text_color(confirm_label, lv_color_black(), 0);
 
   // Numeric keypad.
   data->numpad = make_numpad(

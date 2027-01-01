@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdlib>
 #include "../ui/numpad.hpp"
+#include "../geometry/geometry.hpp"
 
 // #include "navigation.hpp"
 
@@ -196,6 +197,68 @@ inline void parallelogram_input_event(lv_event_t *e) {
   );
 
   parallelogram_update(data);
+}
+
+/**
+ * @brief Generates the configured parallelogram and opens the scale page.
+ *
+ * @param e LVGL click event containing the parallelogram page data.
+ *
+ * @code
+ * lv_obj_add_event_cb(
+ *   confirm,
+ *   parallelogram_confirm_event,
+ *   LV_EVENT_CLICKED,
+ *   data
+ * );
+ * @endcode
+ */
+inline void parallelogram_confirm_event(lv_event_t *e) {
+  auto *data = static_cast<parallelogram_page_data *>(
+    lv_event_get_user_data(e)
+  );
+
+  if (data == nullptr) return;
+
+  const float angle = strtof(
+    lv_textarea_get_text(data->angle),
+    nullptr
+  );
+
+  const float ratio = strtof(
+    lv_textarea_get_text(data->ratio),
+    nullptr
+  );
+
+  if (!std::isfinite(angle) || !std::isfinite(ratio)) return;
+  if (angle <= 0.0f || angle >= 180.0f || ratio <= 0.0f) return;
+
+  constexpr float pi = 3.14159265358979323846f;
+  constexpr float height = 100.0f;
+
+  const float radians = angle * pi / 180.0f;
+  const float tangent = std::tan(radians);
+
+  if (std::abs(tangent) < 0.0001f) return;
+
+  const float width = ratio * height;
+  const float offset = height / tangent;
+  const float min_x = std::min(0.0f, offset);
+
+  const float bottom_left_x = -min_x;
+  const float top_left_x = bottom_left_x + offset;
+
+  state.pending_text = {
+    geometry::stroke{
+      {top_left_x, 0.0f},
+      {top_left_x + width, 0.0f},
+      {bottom_left_x + width, height},
+      {bottom_left_x, height},
+      {top_left_x, 0.0f}
+    }
+  };
+
+  show_page(page::scale);
 }
 
 /**
@@ -595,7 +658,7 @@ inline lv_obj_t *create_parallelo() {
 
   lv_obj_add_event_cb(
     confirm,
-    parallelogram_input_event,
+    parallelogram_confirm_event,
     LV_EVENT_CLICKED,
     data
   );

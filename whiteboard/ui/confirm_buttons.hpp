@@ -114,14 +114,12 @@ inline void open_leave_modal(lv_event_t *e) {
   lv_obj_t *confirm_btn = lv_button_create(buttons);
   lv_obj_set_size(confirm_btn, 104, 32);
 
-  lv_obj_set_style_bg_color(confirm_btn, lv_color_white(), 0);
-  lv_obj_set_style_bg_opa(confirm_btn, LV_OPA_COVER, 0);
+  set_bg_color_to_white(confirm_btn);
   lv_obj_set_style_border_width(confirm_btn, 0, 0);
 
   lv_obj_t *confirm_label = lv_label_create(confirm_btn);
   lv_label_set_text(confirm_label, "Yes, leave");
   lv_obj_set_style_text_font(confirm_label, &lv_font_montserrat_16, 0);
-  lv_obj_set_style_text_color(confirm_label, lv_color_black(), 0);
   lv_obj_center(confirm_label);
 
 

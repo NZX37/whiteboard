@@ -412,16 +412,7 @@ inline lv_obj_t *create_scale() {
 
   lv_obj_set_size(done, 112, 32);
 
-  lv_obj_set_style_bg_color(
-    done,
-    lv_color_white(),
-    0
-  );
-  lv_obj_set_style_bg_opa(
-    done,
-    LV_OPA_COVER,
-    0
-  );
+  set_bg_color_to_white(done);
   lv_obj_set_style_border_width(
     done,
     0,

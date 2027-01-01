@@ -553,8 +553,7 @@ inline lv_obj_t *create_cal() {
   lv_label_set_text(confirm_label, "Confirm");
   lv_obj_center(confirm_label);
 
-  lv_obj_set_style_bg_color(confirm, lv_color_white(), 0);
-  lv_obj_set_style_text_color(confirm_label, lv_color_black(), 0);
+  set_bg_color_to_white(confirm);
 
   lv_obj_add_event_cb(
     confirm,

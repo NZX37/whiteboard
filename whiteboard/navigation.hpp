@@ -23,6 +23,24 @@ void set_bg_color_to_black(lv_obj_t *screen) {
   lv_obj_set_style_text_color(screen, lv_color_white(), LV_PART_MAIN);
 }
 
+/**
+ * @brief Sets an object's background to opaque white and its text to black,
+ *        centred.
+ *
+ * @param obj LVGL object (typically a button) to style.
+ * 
+ * @code
+ * set_bg_color_to_white(btn);
+ * @endcode
+ */
+void set_bg_color_to_white(lv_obj_t *obj) {
+  lv_obj_set_style_bg_color(obj, lv_color_white(), LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(obj, LV_OPA_COVER, LV_PART_MAIN);
+
+  lv_obj_set_style_text_color(obj, lv_color_black(), LV_PART_MAIN);
+  lv_obj_set_style_text_align(obj, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
+}
+
 enum class page : uint8_t;
 
 inline lv_obj_t *create_page(page target);

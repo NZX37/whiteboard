@@ -636,23 +636,13 @@ inline lv_obj_t *create_parallelo() {
   lv_obj_set_width(confirm, LV_PCT(100));
   lv_obj_set_height(confirm, 36);
 
-  lv_obj_set_style_bg_color(
-    confirm,
-    lv_color_white(),
-    0
-  );
+  set_bg_color_to_white(confirm);
 
   // lv_obj_set_style_radius(confirm, 0, 0);
 
   lv_obj_t *confirm_label = lv_label_create(confirm);
 
   lv_label_set_text(confirm_label, "Confirm");
-
-  lv_obj_set_style_text_color(
-    confirm_label,
-    lv_color_black(),
-    0
-  );
 
   lv_obj_center(confirm_label);
 

@@ -285,14 +285,12 @@ inline lv_obj_t *create_settings() {
   // Confirm button
   lv_obj_t *confirm = lv_button_create(screen);
   lv_obj_set_size(confirm, 120, 28);
-  lv_obj_set_style_bg_color(confirm, lv_color_white(), 0);
-  lv_obj_set_style_bg_opa(confirm, LV_OPA_COVER, 0);
+  set_bg_color_to_white(confirm);
   lv_obj_set_style_border_width(confirm, 0, 0);
   // lv_obj_set_style_radius(confirm, 0, 0);
 
   lv_obj_t *confirm_label = lv_label_create(confirm);
   lv_label_set_text(confirm_label, "Confirm");
-  lv_obj_set_style_text_color(confirm_label, lv_color_black(), 0);
   lv_obj_set_style_text_font(confirm_label, &lv_font_montserrat_16, 0);
   lv_obj_center(confirm_label);
 

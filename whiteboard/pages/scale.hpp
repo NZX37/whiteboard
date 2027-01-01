@@ -198,8 +198,6 @@ namespace scale_page {
  * @endcode
  */
 inline lv_obj_t *create_scale() {
-  page last_page = state.last_page;
-
   using namespace scale_page;
 
   lv_obj_t *screen = lv_obj_create(nullptr);
@@ -250,7 +248,7 @@ inline lv_obj_t *create_scale() {
     72,
     24,
     &undo,
-    last_page
+    page::scale
   );
 
   lv_obj_t *title = lv_label_create(header);

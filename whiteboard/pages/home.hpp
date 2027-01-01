@@ -5,24 +5,12 @@
 inline lv_obj_t *create_home() {
   lv_obj_t *screen = lv_obj_create(nullptr);
 
-  lv_obj_set_style_pad_all(screen, 1, 0);
-  lv_obj_set_style_pad_gap(screen, 1, 0);
+  lv_obj_set_style_pad_all(screen, 1, LV_PART_MAIN);
+  lv_obj_set_style_pad_gap(screen, 1, LV_PART_MAIN);
 
   lv_obj_set_layout(screen, LV_LAYOUT_GRID);
 
-  static int32_t col_dsc[] = {
-    LV_GRID_FR(1),
-    LV_GRID_FR(1),
-    LV_GRID_TEMPLATE_LAST
-  };
-
-  static int32_t row_dsc[] = {
-    LV_GRID_FR(1),
-    LV_GRID_FR(1),
-    LV_GRID_TEMPLATE_LAST
-  };
-
-  lv_obj_set_grid_dsc_array(screen, col_dsc, row_dsc);
+  make_grid(screen, 2, 2);
 
   make_btn(
     screen,
@@ -55,9 +43,9 @@ inline lv_obj_t *create_home() {
   );
 
   lv_obj_t *bottom_right_panel = lv_obj_create(screen);
-  lv_obj_set_style_radius(bottom_right_panel, 0, 0);
-  lv_obj_set_style_border_width(bottom_right_panel, 0, 0);
-  lv_obj_set_style_radius(bottom_right_panel, 0, 0);
+  lv_obj_set_style_radius(bottom_right_panel, 0, LV_PART_MAIN);
+  lv_obj_set_style_border_width(bottom_right_panel, 0, LV_PART_MAIN);
+  lv_obj_set_style_radius(bottom_right_panel, 0, LV_PART_MAIN);
   lv_obj_set_grid_cell(
     bottom_right_panel,
     LV_GRID_ALIGN_STRETCH, 1, 1,
@@ -71,7 +59,7 @@ inline lv_obj_t *create_home() {
   lv_obj_set_style_text_font(
     label,
     &lv_font_montserrat_16,
-    0
+    LV_PART_MAIN
   );
   // lv_obj_set_style_text_color(label, lv_color_white(), 0);
   // lv_obj_set_pos(label, 8, 8);
@@ -79,15 +67,15 @@ inline lv_obj_t *create_home() {
   lv_obj_t *color = lv_obj_create(bottom_right_panel);
   lv_obj_set_size(color, 108, 47);
   // lv_obj_set_pos(color, 26, 34);
-  lv_obj_set_style_bg_color(color, lv_color_hex(0xE52B2B), 0);
-  lv_obj_set_style_bg_opa(color, LV_OPA_COVER, 0);
-  lv_obj_set_style_border_width(color, 0, 0);
+  lv_obj_set_style_bg_color(color, state.dne_colour, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(color, LV_OPA_COVER, LV_PART_MAIN);
+  lv_obj_set_style_border_width(color, 0, LV_PART_MAIN);
   // lv_obj_set_style_radius(color, 0, 0);
 
   lv_obj_t *btn = lv_button_create(bottom_right_panel);
   set_bg_color_to_black(btn);
-  lv_obj_set_style_border_width(btn, 1, 0);
-  lv_obj_set_style_border_color(btn, lv_color_white(), 0);
+  lv_obj_set_style_border_width(btn, 1, LV_PART_MAIN);
+  lv_obj_set_style_border_color(btn, lv_color_white(), LV_PART_MAIN);
 
   lv_obj_add_event_cb(
     btn,
@@ -113,8 +101,8 @@ inline lv_obj_t *create_home() {
     LV_FLEX_ALIGN_CENTER,
     LV_FLEX_ALIGN_CENTER
   );
-  lv_obj_set_style_pad_all(bottom_right_panel, 4, 0);
-  lv_obj_set_style_pad_row(bottom_right_panel, 4, 0);
+  lv_obj_set_style_pad_all(bottom_right_panel, 4, LV_PART_MAIN);
+  lv_obj_set_style_pad_row(bottom_right_panel, 4, LV_PART_MAIN);
 
   return screen;
 }

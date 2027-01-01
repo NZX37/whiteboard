@@ -9,6 +9,7 @@ struct page_data {
   lv_obj_t *active_title;
   lv_obj_t *pause_button;
   lv_obj_t *pause_label;
+  lv_obj_t *back_btn;
 };
 
 inline void start_event(lv_event_t *event) {
@@ -19,6 +20,15 @@ inline void start_event(lv_event_t *event) {
   lv_obj_add_flag(data->start_button, LV_OBJ_FLAG_HIDDEN);
   lv_obj_clear_flag(data->active_title, LV_OBJ_FLAG_HIDDEN);
   lv_obj_clear_flag(data->pause_button, LV_OBJ_FLAG_HIDDEN);
+
+  // Once drawing has started, the back button asks for leave confirmation
+  // before navigating away, reusing the same popup as the erase page.
+  lv_obj_remove_event_cb(data->back_btn, nav_back_event);
+  lv_obj_add_event_cb(
+    data->back_btn,
+    open_leave_modal,
+    LV_EVENT_CLICKED,
+    reinterpret_cast<void *>(static_cast<uintptr_t>(page::scale)));
 }
 
 inline void toggle_pause_event(lv_event_t *event) {
@@ -51,9 +61,9 @@ inline lv_obj_t *create_drawing() {
 
   lv_obj_t *screen = lv_obj_create(nullptr);
   set_bg_color_to_black(screen);
-  lv_obj_set_style_pad_all(screen, 0, 0);
-  lv_obj_set_style_pad_gap(screen, 0, 0);
-  lv_obj_set_style_border_width(screen, 0, 0);
+  lv_obj_set_style_pad_all(screen, 0, LV_PART_MAIN);
+  lv_obj_set_style_pad_gap(screen, 0, LV_PART_MAIN);
+  lv_obj_set_style_border_width(screen, 0, LV_PART_MAIN);
   lv_obj_set_flex_flow(screen, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_flex_align(
     screen,
@@ -75,9 +85,9 @@ inline lv_obj_t *create_drawing() {
   lv_obj_t *header = lv_obj_create(screen);
   set_bg_color_to_black(header);
   lv_obj_set_size(header, LV_PCT(100), 32);
-  lv_obj_set_style_pad_all(header, 0, 0);
-  lv_obj_set_style_border_width(header, 0, 0);
-  lv_obj_set_style_bg_opa(header, LV_OPA_TRANSP, 0);
+  lv_obj_set_style_pad_all(header, 0, LV_PART_MAIN);
+  lv_obj_set_style_border_width(header, 0, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(header, LV_OPA_TRANSP, LV_PART_MAIN);
   lv_obj_set_flex_flow(header, LV_FLEX_FLOW_ROW);
   lv_obj_set_flex_align(
     header,
@@ -86,7 +96,7 @@ inline lv_obj_t *create_drawing() {
     LV_FLEX_ALIGN_CENTER
   );
 
-  make_back_btn(header, 64, 24, "Back", page::scale);
+  data->back_btn = make_back_btn(header, 64, 24, "Back", page::scale);
 
   data->pause_button = make_control_btn_base(header, 64, 24);
   lv_obj_set_style_border_width(data->pause_button, 0, 0);
@@ -98,7 +108,7 @@ inline lv_obj_t *create_drawing() {
   lv_obj_set_style_text_font(
     data->pause_label,
     &lv_font_montserrat_16,
-    0
+    LV_PART_MAIN
   );
   lv_obj_center(data->pause_label);
   lv_obj_add_event_cb(
@@ -118,9 +128,9 @@ inline lv_obj_t *create_drawing() {
   lv_obj_t *action_area = lv_obj_create(screen);
   set_bg_color_to_black(action_area);
   lv_obj_set_size(action_area, LV_PCT(100), 48);
-  lv_obj_set_style_pad_all(action_area, 0, 0);
-  lv_obj_set_style_border_width(action_area, 0, 0);
-  lv_obj_set_style_bg_opa(action_area, LV_OPA_TRANSP, 0);
+  lv_obj_set_style_pad_all(action_area, 0, LV_PART_MAIN);
+  lv_obj_set_style_border_width(action_area, 0, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(action_area, LV_OPA_TRANSP, LV_PART_MAIN);
   lv_obj_set_flex_flow(action_area, LV_FLEX_FLOW_ROW);
   lv_obj_set_flex_align(
     action_area,
@@ -137,7 +147,7 @@ inline lv_obj_t *create_drawing() {
 
   lv_obj_t *start_label = lv_label_create(data->start_button);
   lv_label_set_text(start_label, "Start");
-  lv_obj_set_style_text_font(start_label, &lv_font_montserrat_16, 0);
+  lv_obj_set_style_text_font(start_label, &lv_font_montserrat_16, LV_PART_MAIN);
   lv_obj_center(start_label);
   lv_obj_add_event_cb(
     data->start_button,
@@ -151,7 +161,7 @@ inline lv_obj_t *create_drawing() {
   lv_obj_set_style_text_font(
     data->active_title,
     &lv_font_montserrat_48,
-    0
+    LV_PART_MAIN
   );
   lv_obj_add_flag(data->active_title, LV_OBJ_FLAG_HIDDEN);
 
@@ -159,13 +169,13 @@ inline lv_obj_t *create_drawing() {
   lv_obj_t *canvas = lv_obj_create(screen);
   lv_obj_set_size(canvas, LV_PCT(100), 0);
   lv_obj_set_flex_grow(canvas, 1);
-  lv_obj_set_style_margin_top(canvas, 8, 0);
-  lv_obj_set_style_pad_all(canvas, 0, 0);
-  lv_obj_set_style_bg_color(canvas, lv_color_black(), 0);
-  lv_obj_set_style_bg_opa(canvas, LV_OPA_COVER, 0);
-  lv_obj_set_style_border_color(canvas, lv_color_white(), 0);
-  lv_obj_set_style_border_width(canvas, 1, 0);
-  lv_obj_set_style_radius(canvas, 0, 0);
+  lv_obj_set_style_margin_top(canvas, 8, LV_PART_MAIN);
+  lv_obj_set_style_pad_all(canvas, 0, LV_PART_MAIN);
+  lv_obj_set_style_bg_color(canvas, lv_color_black(), LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(canvas, LV_OPA_COVER, LV_PART_MAIN);
+  lv_obj_set_style_border_color(canvas, lv_color_white(), LV_PART_MAIN);
+  lv_obj_set_style_border_width(canvas, 1, LV_PART_MAIN);
+  lv_obj_set_style_radius(canvas, 0, LV_PART_MAIN);
   lv_obj_clear_flag(canvas, LV_OBJ_FLAG_SCROLLABLE);
 
   lv_obj_update_layout(screen);

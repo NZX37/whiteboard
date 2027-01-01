@@ -17,10 +17,10 @@
  * @endcode
  */
 void set_bg_color_to_black(lv_obj_t *screen) {
-  lv_obj_set_style_bg_color(screen, lv_color_black(), 0);
-  lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, 0);
+  lv_obj_set_style_bg_color(screen, lv_color_black(), LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, LV_PART_MAIN);
 
-  lv_obj_set_style_text_color(screen, lv_color_white(), 0);
+  lv_obj_set_style_text_color(screen, lv_color_white(), LV_PART_MAIN);
 }
 
 enum class page : uint8_t;
@@ -35,7 +35,6 @@ inline int nav_history_len = 0;
 struct app_state {
   geometry::drawing pending_drawing;
   lv_color_t dne_colour = lv_color_hex(0xE52F32); // 4
-  page last_page; // 1
   bool is_paused = false; // 1
 };
 
@@ -59,8 +58,8 @@ lv_obj_t *make_icon(lv_obj_t *target, const lv_image_dsc_t *pic, int size) {
   lv_image_set_src(icon, pic);
   lv_image_set_scale(icon, size * 256 / pic->header.w);
   lv_obj_set_size(icon, size, size);
-  lv_obj_set_style_image_recolor(icon, lv_color_white(), 0);
-  lv_obj_set_style_image_recolor_opa(icon, LV_OPA_COVER, 0);
+  lv_obj_set_style_image_recolor(icon, lv_color_white(), LV_PART_MAIN);
+  lv_obj_set_style_image_recolor_opa(icon, LV_OPA_COVER, LV_PART_MAIN);
   return icon;
 }
 
@@ -176,9 +175,9 @@ inline void render_drawing(
       static_cast<int32_t>(canvas_width),
       static_cast<int32_t>(canvas_height)
     );
-    lv_obj_set_style_line_color(line, line_color, 0);
-    lv_obj_set_style_line_width(line, line_width, 0);
-    lv_obj_set_style_line_rounded(line, true, 0);
+    lv_obj_set_style_line_color(line, line_color, LV_PART_MAIN);
+    lv_obj_set_style_line_width(line, line_width, LV_PART_MAIN);
+    lv_obj_set_style_line_rounded(line, true, LV_PART_MAIN);
     lv_line_set_points(
       line,
       points,
@@ -245,7 +244,6 @@ inline void show_page(page target) {
     }
   }
 
-  state.last_page = target;
 }
 
 /**
@@ -271,21 +269,21 @@ inline lv_obj_t *make_modal(lv_obj_t *parent, int w, int h) {
   lv_obj_set_size(overlay, LV_PCT(100), LV_PCT(100));
   lv_obj_center(overlay);
 
-  lv_obj_set_style_bg_color(overlay, lv_color_black(), 0);
-  lv_obj_set_style_bg_opa(overlay, LV_OPA_60, 0);
-  lv_obj_set_style_border_width(overlay, 0, 0);
-  lv_obj_set_style_radius(overlay, 0, 0);
-  lv_obj_set_style_pad_all(overlay, 0, 0);
+  lv_obj_set_style_bg_color(overlay, lv_color_black(), LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(overlay, LV_OPA_60, LV_PART_MAIN);
+  lv_obj_set_style_border_width(overlay, 0, LV_PART_MAIN);
+  lv_obj_set_style_radius(overlay, 0, LV_PART_MAIN);
+  lv_obj_set_style_pad_all(overlay, 0, LV_PART_MAIN);
 
   lv_obj_t *dialog = lv_obj_create(overlay);
 
   lv_obj_set_size(dialog, w, h);
   lv_obj_align(dialog, LV_ALIGN_CENTER, 0, 0);
 
-  lv_obj_set_style_bg_color(dialog, lv_color_hex(0x202020), 0);
-  lv_obj_set_style_bg_opa(dialog, LV_OPA_COVER, 0);
-  lv_obj_set_style_border_color(dialog, lv_color_white(), 0);
-  lv_obj_set_style_border_width(dialog, 2, 0);
+  lv_obj_set_style_bg_color(dialog, lv_color_hex(0x202020), LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(dialog, LV_OPA_COVER, LV_PART_MAIN);
+  lv_obj_set_style_border_color(dialog, lv_color_white(), LV_PART_MAIN);
+  lv_obj_set_style_border_width(dialog, 2, LV_PART_MAIN);
 
   return dialog;
 }

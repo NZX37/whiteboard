@@ -13,6 +13,7 @@ constexpr int RECENT_NUM = 5;
  */
 struct colour_selection {
   lv_obj_t *choices[RECENT_NUM + 1];
+  lv_obj_t *current_swatch;
   int count = 0;
 };
 
@@ -23,23 +24,29 @@ struct colour_selection {
  * @param e LVGL event containing the clicked object and user data.
  */
 inline void select_colour(lv_event_t *e) {
-  auto *selection = static_cast<colour_selection *>(
-    lv_event_get_user_data(e)
-  );
+  auto *selection = static_cast<colour_selection *>(lv_event_get_user_data(e));
 
   lv_obj_t *target = static_cast<lv_obj_t *>(lv_event_get_target(e));
+
+  // Update the global DNE colour from the clicked swatch
+  state.dne_colour = lv_obj_get_style_bg_color(target, LV_PART_MAIN);
+
+  // Reflect it in the current-colour swatch
+  if (selection->current_swatch != nullptr) {
+    lv_obj_set_style_bg_color(selection->current_swatch, state.dne_colour, LV_PART_MAIN);
+  }
 
   for (int i = 0; i < selection->count; i++) {
     lv_obj_set_style_border_color(
       selection->choices[i],
       lv_color_white(),
-      0
+      LV_PART_MAIN
     );
 
     lv_obj_set_style_border_width(
       selection->choices[i],
       selection->choices[i] == target ? 2 : 0,
-      0
+      LV_PART_MAIN
     );
   }
 }
@@ -57,10 +64,32 @@ inline void delete_colour_selection(lv_event_t *e) {
   delete selection;
 }
 
+/**
+ * Saves the currently selected DNE colour and navigates back through
+ * the navigation history stack, like the Back button.
+ */
+inline void confirm_colour_event(lv_event_t *e) {
+  auto *selection = static_cast<colour_selection *>(lv_event_get_user_data(e));
+
+  // Save the currently selected colour
+  for (int i = 0; i < selection->count; i++) {
+    if (lv_obj_get_style_border_width(selection->choices[i], LV_PART_MAIN) == 2) {
+      state.dne_colour = lv_obj_get_style_bg_color(selection->choices[i], LV_PART_MAIN);
+      break;
+    }
+  }
+
+  // Navigate back through history
+  if (nav_history_len > 0) {
+    nav_history_len--;
+  }
+  if (nav_history_len > 0) {
+    show_page(static_cast<page>(nav_history[nav_history_len - 1]));
+  }
+}
+
 inline lv_obj_t *create_settings() {
   lv_obj_t *screen = lv_obj_create(nullptr);
-
-  page last_page = state.last_page;
 
   lv_obj_set_style_bg_color(screen, lv_color_black(), 0);
   lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, 0);
@@ -98,7 +127,7 @@ inline lv_obj_t *create_settings() {
 
   // Back button
   lv_obj_t *back = make_back_btn(
-    screen, 64, 24, "Back", last_page
+    screen, 64, 24, "Back", page::home
   );
 
   lv_obj_set_grid_cell(
@@ -127,11 +156,7 @@ inline lv_obj_t *create_settings() {
 
   lv_obj_t *current_colour = lv_obj_create(current_row);
   lv_obj_set_size(current_colour, 88, 24);
-  lv_obj_set_style_bg_color(
-    current_colour,
-    lv_color_hex(0xE52F32),
-    0
-  );
+  lv_obj_set_style_bg_color(current_colour, state.dne_colour, 0);
   lv_obj_set_style_bg_opa(current_colour, LV_OPA_COVER, 0);
   lv_obj_set_style_border_width(current_colour, 0, 0);
   // lv_obj_set_style_radius(current_colour, 0, 0);
@@ -182,6 +207,8 @@ inline lv_obj_t *create_settings() {
     LV_EVENT_CLICKED,
     selection
   );
+
+  selection->current_swatch = current_colour;
 
   lv_obj_set_grid_cell(
     sensor_row,
@@ -271,9 +298,9 @@ inline lv_obj_t *create_settings() {
 
   lv_obj_add_event_cb(
     confirm,
-    back_button_event,
+    confirm_colour_event,
     LV_EVENT_CLICKED,
-    reinterpret_cast<void *>(static_cast<uintptr_t>(page::home))
+    selection
   );
 
   lv_obj_set_grid_cell(

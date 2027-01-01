@@ -6,7 +6,7 @@ inline lv_obj_t *create_erase() {
   lv_obj_t *screen = lv_obj_create(nullptr);
 
   set_bg_color_to_black(screen);
-  lv_obj_set_style_pad_all(screen, 12, 0);
+  lv_obj_set_style_pad_all(screen, 12, LV_PART_MAIN);
   lv_obj_set_style_border_width(screen, 0, 0);
 
   lv_obj_set_flex_flow(screen, LV_FLEX_FLOW_COLUMN);
@@ -32,10 +32,10 @@ inline lv_obj_t *create_erase() {
   lv_obj_set_width(content, LV_PCT(100));
   lv_obj_set_flex_grow(content, 1);
 
-  lv_obj_set_style_bg_opa(content, LV_OPA_TRANSP, 0);
-  lv_obj_set_style_border_width(content, 0, 0);
-  lv_obj_set_style_pad_all(content, 0, 0);
-  lv_obj_set_style_pad_row(content, 10, 0);
+  lv_obj_set_style_bg_opa(content, LV_OPA_TRANSP, LV_PART_MAIN);
+  lv_obj_set_style_border_width(content, 0, LV_PART_MAIN);
+  lv_obj_set_style_pad_all(content, 0, LV_PART_MAIN);
+  lv_obj_set_style_pad_row(content, 10, LV_PART_MAIN);
 
   lv_obj_set_flex_flow(content, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_flex_align(
@@ -54,10 +54,10 @@ inline lv_obj_t *create_erase() {
   lv_obj_t *colour_row = lv_obj_create(content);
   set_bg_color_to_black(colour_row);
   lv_obj_set_size(colour_row, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
-  lv_obj_set_style_bg_opa(colour_row, LV_OPA_TRANSP, 0);
-  lv_obj_set_style_border_width(colour_row, 0, 0);
-  lv_obj_set_style_pad_all(colour_row, 0, 0);
-  lv_obj_set_style_pad_column(colour_row, 10, 0);
+  lv_obj_set_style_bg_opa(colour_row, LV_OPA_TRANSP, LV_PART_MAIN);
+  lv_obj_set_style_border_width(colour_row, 0, LV_PART_MAIN);
+  lv_obj_set_style_pad_all(colour_row, 0, LV_PART_MAIN);
+  lv_obj_set_style_pad_column(colour_row, 10, LV_PART_MAIN);
 
   lv_obj_set_flex_flow(colour_row, LV_FLEX_FLOW_ROW);
   lv_obj_set_flex_align(
@@ -72,9 +72,9 @@ inline lv_obj_t *create_erase() {
 
   lv_obj_t *colour = lv_obj_create(colour_row);
   lv_obj_set_size(colour, 56, 24);
-  lv_obj_set_style_bg_color(colour, lv_color_hex(0xE52F32), 0);
-  lv_obj_set_style_bg_opa(colour, LV_OPA_COVER, 0);
-  lv_obj_set_style_border_width(colour, 0, 0);
+  lv_obj_set_style_bg_color(colour, state.dne_colour, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(colour, LV_OPA_COVER, LV_PART_MAIN);
+  lv_obj_set_style_border_width(colour, 0, LV_PART_MAIN);
 
   // Change DNE colour button
   lv_obj_t *change_btn = make_control_btn(

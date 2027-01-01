@@ -470,118 +470,6 @@ inline lv_obj_t *create_scale() {
     LV_SCROLLBAR_MODE_OFF
   );
 
-  // Calculate the canvas dimensions before rendering.
-  lv_obj_update_layout(screen);
-
-  render_drawing(data->canvas, state.pending_text);
-
-  // Initial measurement line.
-  const int32_t canvas_width =
-    lv_obj_get_width(data->canvas);
-
-  const int32_t canvas_height =
-    lv_obj_get_height(data->canvas);
-
-  data->measurement_points[0] = {
-    canvas_width * 0.19f,
-    canvas_height * 0.78f
-  };
-
-  data->measurement_points[1] = {
-    canvas_width * 0.75f,
-    canvas_height * 0.78f
-  };
-
-  data->measurement_line = make_page_line(
-    data->canvas,
-    data->measurement_points,
-    lv_color_hex(0x2878E8),
-    3
-  );
-
-  // Draggable endpoints.
-  for (uint8_t i = 0; i < 2; i++) {
-    constexpr int visualsize = 10;
-
-    data->handles[i] = lv_button_create(data->canvas);
-
-    lv_obj_set_size(
-      data->handles[i],
-      touchsize,
-      touchsize
-    );
-
-    lv_obj_set_style_bg_opa(
-      data->handles[i],
-      LV_OPA_TRANSP,
-      0
-    );
-
-    lv_obj_set_style_border_width(
-      data->handles[i],
-      0,
-      0
-    );
-
-    lv_obj_set_style_shadow_width(
-      data->handles[i],
-      0,
-      0
-    );
-
-    lv_obj_set_style_pad_all(
-      data->handles[i],
-      0,
-      0
-    );
-
-    lv_obj_t *indicator = lv_obj_create(data->handles[i]);
-
-    lv_obj_set_size(
-      indicator,
-      visualsize,
-      visualsize
-    );
-
-    lv_obj_center(indicator);
-
-    lv_obj_set_style_radius(indicator, 0, 0);
-    lv_obj_set_style_bg_color(
-      indicator,
-      lv_color_hex(0x2878E8),
-      0
-    );
-    lv_obj_set_style_bg_opa(
-      indicator,
-      LV_OPA_COVER,
-      0
-    );
-    lv_obj_set_style_border_width(
-      indicator,
-      0,
-      0
-    );
-    lv_obj_set_style_pad_all(
-      indicator,
-      0,
-      0
-    );
-
-    lv_obj_clear_flag(
-      indicator,
-      LV_OBJ_FLAG_CLICKABLE
-    );
-
-    lv_obj_add_event_cb(
-      data->handles[i],
-      handle_drag_event,
-      LV_EVENT_PRESSING,
-      data
-    );
-  }
-
-  update_measurement(data);
-
   // Right-hand control panel.
   lv_obj_t *controls = lv_obj_create(content);
 
@@ -721,6 +609,118 @@ inline lv_obj_t *create_scale() {
     LV_EVENT_CLICKED,
     data
   );
+
+  // Resolve the final flex sizes before positioning canvas content.
+  lv_obj_update_layout(screen);
+
+  render_drawing(data->canvas, state.pending_text);
+
+  // Initial measurement line.
+  const int32_t canvas_width =
+    lv_obj_get_width(data->canvas);
+
+  const int32_t canvas_height =
+    lv_obj_get_height(data->canvas);
+
+  data->measurement_points[0] = {
+    canvas_width * 0.19f,
+    canvas_height * 0.78f
+  };
+
+  data->measurement_points[1] = {
+    canvas_width * 0.75f,
+    canvas_height * 0.78f
+  };
+
+  data->measurement_line = make_page_line(
+    data->canvas,
+    data->measurement_points,
+    lv_color_hex(0x2878E8),
+    3
+  );
+
+  // Draggable endpoints.
+  for (uint8_t i = 0; i < 2; i++) {
+    constexpr int visualsize = 10;
+
+    data->handles[i] = lv_button_create(data->canvas);
+
+    lv_obj_set_size(
+      data->handles[i],
+      touchsize,
+      touchsize
+    );
+
+    lv_obj_set_style_bg_opa(
+      data->handles[i],
+      LV_OPA_TRANSP,
+      0
+    );
+
+    lv_obj_set_style_border_width(
+      data->handles[i],
+      0,
+      0
+    );
+
+    lv_obj_set_style_shadow_width(
+      data->handles[i],
+      0,
+      0
+    );
+
+    lv_obj_set_style_pad_all(
+      data->handles[i],
+      0,
+      0
+    );
+
+    lv_obj_t *indicator = lv_obj_create(data->handles[i]);
+
+    lv_obj_set_size(
+      indicator,
+      visualsize,
+      visualsize
+    );
+
+    lv_obj_center(indicator);
+
+    lv_obj_set_style_radius(indicator, 0, 0);
+    lv_obj_set_style_bg_color(
+      indicator,
+      lv_color_hex(0x2878E8),
+      0
+    );
+    lv_obj_set_style_bg_opa(
+      indicator,
+      LV_OPA_COVER,
+      0
+    );
+    lv_obj_set_style_border_width(
+      indicator,
+      0,
+      0
+    );
+    lv_obj_set_style_pad_all(
+      indicator,
+      0,
+      0
+    );
+
+    lv_obj_clear_flag(
+      indicator,
+      LV_OBJ_FLAG_CLICKABLE
+    );
+
+    lv_obj_add_event_cb(
+      data->handles[i],
+      handle_drag_event,
+      LV_EVENT_PRESSING,
+      data
+    );
+  }
+
+  update_measurement(data);
 
   return screen;
 }

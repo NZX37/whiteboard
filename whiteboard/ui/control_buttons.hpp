@@ -24,11 +24,11 @@ inline lv_obj_t *make_control_btn_base(
   lv_obj_t *btn = lv_button_create(parent);
 
   lv_obj_set_size(btn, w, h);
-  lv_obj_set_style_pad_all(btn, 0, 0);
+  lv_obj_set_style_pad_all(btn, 0, LV_PART_MAIN);
 
   set_bg_color_to_black(btn);
-  lv_obj_set_style_border_color(btn, lv_color_white(), 0);
-  lv_obj_set_style_border_width(btn, 1, 0);
+  lv_obj_set_style_border_color(btn, lv_color_white(), LV_PART_MAIN);
+  lv_obj_set_style_border_width(btn, 1, LV_PART_MAIN);
 
   return btn;
 }
@@ -85,8 +85,8 @@ inline lv_obj_t *make_control_btn(
 
   lv_obj_t *label = lv_label_create(btn);
   lv_label_set_text(label, symbol);
-  lv_obj_set_style_text_color(label, lv_color_white(), 0);
-  lv_obj_set_style_text_font(label, &lv_font_montserrat_28, 0);
+  lv_obj_set_style_text_color(label, lv_color_white(), LV_PART_MAIN);
+  lv_obj_set_style_text_font(label, &lv_font_montserrat_28, LV_PART_MAIN);
   lv_obj_center(label);
 
   return btn;

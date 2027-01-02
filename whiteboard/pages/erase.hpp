@@ -7,7 +7,7 @@ inline lv_obj_t *create_erase() {
 
   set_bg_color_to_black(screen);
   lv_obj_set_style_pad_all(screen, 12, LV_PART_MAIN);
-  lv_obj_set_style_border_width(screen, 0, 0);
+  lv_obj_set_style_border_width(screen, 0, LV_PART_MAIN);
 
   lv_obj_set_flex_flow(screen, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_flex_align(
@@ -48,7 +48,7 @@ inline lv_obj_t *create_erase() {
   // Erasing title
   lv_obj_t *title = lv_label_create(content);
   lv_label_set_text(title, "Erasing...");
-  lv_obj_set_style_text_font(title, &lv_font_montserrat_48, 0);
+  lv_obj_set_style_text_font(title, &lv_font_montserrat_48, LV_PART_MAIN);
 
   // Current DNE colour row
   lv_obj_t *colour_row = lv_obj_create(content);
@@ -87,7 +87,7 @@ inline lv_obj_t *create_erase() {
   lv_obj_set_style_text_font(
     lv_obj_get_child(change_btn, 0),
     &lv_font_montserrat_16,
-    0
+    LV_PART_MAIN
   );
 
   lv_obj_add_event_cb(
@@ -110,7 +110,7 @@ inline lv_obj_t *create_erase() {
   lv_obj_set_style_text_font(
     lv_obj_get_child(pause_btn, 0),
     &lv_font_montserrat_16,
-    0
+    LV_PART_MAIN
   );
 
   return screen;

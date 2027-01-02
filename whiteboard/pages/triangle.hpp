@@ -219,9 +219,9 @@ inline lv_obj_t *create_triangle() {
 
   set_bg_color_to_black(screen);
 
-  lv_obj_set_style_border_width(screen, 0, 0);
-  lv_obj_set_style_pad_all(screen, 4, 0);
-  lv_obj_set_style_pad_row(screen, 4, 0);
+  lv_obj_set_style_border_width(screen, 0, LV_PART_MAIN);
+  lv_obj_set_style_pad_all(screen, 4, LV_PART_MAIN);
+  lv_obj_set_style_pad_row(screen, 4, LV_PART_MAIN);
 
   lv_obj_set_layout(screen, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(screen, LV_FLEX_FLOW_COLUMN);
@@ -242,9 +242,9 @@ inline lv_obj_t *create_triangle() {
   lv_obj_t *header = lv_obj_create(screen);
 
   lv_obj_set_size(header, LV_PCT(100), 32);
-  lv_obj_set_style_pad_all(header, 0, 0);
-  lv_obj_set_style_border_width(header, 0, 0);
-  lv_obj_set_style_bg_opa(header, LV_OPA_TRANSP, 0);
+  lv_obj_set_style_pad_all(header, 0, LV_PART_MAIN);
+  lv_obj_set_style_border_width(header, 0, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(header, LV_OPA_TRANSP, LV_PART_MAIN);
 
   lv_obj_set_layout(header, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(header, LV_FLEX_FLOW_ROW);
@@ -265,17 +265,17 @@ inline lv_obj_t *create_triangle() {
 
   lv_obj_t *title = lv_label_create(header);
   lv_label_set_text(title, "Triangle");
-  lv_obj_set_style_text_color(title, lv_color_white(), 0);
+  lv_obj_set_style_text_color(title, lv_color_white(), LV_PART_MAIN);
   lv_obj_set_flex_grow(title, 1);
-  lv_obj_set_style_text_align(title, LV_TEXT_ALIGN_CENTER, 0);
+  lv_obj_set_style_text_align(title, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
 
   // Triangle container
   lv_obj_t *drawing_area = lv_obj_create(screen);
 
   lv_obj_set_size(drawing_area, LV_PCT(100), 80);
-  lv_obj_set_style_pad_all(drawing_area, 0, 0);
-  lv_obj_set_style_border_width(drawing_area, 0, 0);
-  lv_obj_set_style_bg_opa(drawing_area, LV_OPA_TRANSP, 0);
+  lv_obj_set_style_pad_all(drawing_area, 0, LV_PART_MAIN);
+  lv_obj_set_style_border_width(drawing_area, 0, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(drawing_area, LV_OPA_TRANSP, LV_PART_MAIN);
 
   lv_obj_set_layout(drawing_area, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(drawing_area, LV_FLEX_FLOW_ROW);
@@ -294,20 +294,20 @@ inline lv_obj_t *create_triangle() {
   lv_obj_set_style_line_color(
     data->triangle,
     lv_color_white(),
-    0
+    LV_PART_MAIN
   );
 
-  lv_obj_set_style_line_width(data->triangle, 7, 0);
-  lv_obj_set_style_line_rounded(data->triangle, true, 0);
+  lv_obj_set_style_line_width(data->triangle, 7, LV_PART_MAIN);
+  lv_obj_set_style_line_rounded(data->triangle, true, LV_PART_MAIN);
 
   // Bottom container
   lv_obj_t *bottom = lv_obj_create(screen);
 
   lv_obj_set_size(bottom, LV_PCT(100), 112);
-  lv_obj_set_style_pad_all(bottom, 0, 0);
-  lv_obj_set_style_pad_column(bottom, 4, 0);
-  lv_obj_set_style_border_width(bottom, 0, 0);
-  lv_obj_set_style_bg_opa(bottom, LV_OPA_TRANSP, 0);
+  lv_obj_set_style_pad_all(bottom, 0, LV_PART_MAIN);
+  lv_obj_set_style_pad_column(bottom, 4, LV_PART_MAIN);
+  lv_obj_set_style_border_width(bottom, 0, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(bottom, LV_OPA_TRANSP, LV_PART_MAIN);
 
   lv_obj_set_layout(bottom, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(bottom, LV_FLEX_FLOW_ROW);
@@ -322,10 +322,10 @@ inline lv_obj_t *create_triangle() {
   lv_obj_t *input_area = lv_obj_create(bottom);
 
   lv_obj_set_size(input_area, 168, LV_PCT(100));
-  lv_obj_set_style_pad_all(input_area, 0, 0);
-  lv_obj_set_style_pad_row(input_area, 4, 0);
-  lv_obj_set_style_border_width(input_area, 0, 0);
-  lv_obj_set_style_bg_opa(input_area, LV_OPA_TRANSP, 0);
+  lv_obj_set_style_pad_all(input_area, 0, LV_PART_MAIN);
+  lv_obj_set_style_pad_row(input_area, 4, LV_PART_MAIN);
+  lv_obj_set_style_border_width(input_area, 0, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(input_area, LV_OPA_TRANSP, LV_PART_MAIN);
 
   lv_obj_set_layout(input_area, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(input_area, LV_FLEX_FLOW_COLUMN);
@@ -334,9 +334,9 @@ inline lv_obj_t *create_triangle() {
   lv_obj_t *row1 = lv_obj_create(input_area);
 
   lv_obj_set_size(row1, LV_PCT(100), 32);
-  lv_obj_set_style_pad_all(row1, 0, 0);
-  lv_obj_set_style_border_width(row1, 0, 0);
-  lv_obj_set_style_bg_opa(row1, LV_OPA_TRANSP, 0);
+  lv_obj_set_style_pad_all(row1, 0, LV_PART_MAIN);
+  lv_obj_set_style_border_width(row1, 0, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(row1, LV_OPA_TRANSP, LV_PART_MAIN);
 
   lv_obj_set_layout(row1, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(row1, LV_FLEX_FLOW_ROW);
@@ -349,7 +349,7 @@ inline lv_obj_t *create_triangle() {
 
   lv_obj_t *label1 = lv_label_create(row1);
   lv_label_set_text(label1, "Angle 1:");
-  lv_obj_set_style_text_color(label1, lv_color_white(), 0);
+  lv_obj_set_style_text_color(label1, lv_color_white(), LV_PART_MAIN);
 
   data->angle1 = lv_textarea_create(row1);
   lv_obj_set_size(data->angle1, 80, 30);
@@ -358,15 +358,15 @@ inline lv_obj_t *create_triangle() {
 
   lv_obj_t *degree1 = lv_label_create(row1);
   lv_label_set_text(degree1, "°");
-  lv_obj_set_style_text_color(degree1, lv_color_white(), 0);
+  lv_obj_set_style_text_color(degree1, lv_color_white(), LV_PART_MAIN);
 
   // Angle 2 row
   lv_obj_t *row2 = lv_obj_create(input_area);
 
   lv_obj_set_size(row2, LV_PCT(100), 32);
-  lv_obj_set_style_pad_all(row2, 0, 0);
-  lv_obj_set_style_border_width(row2, 0, 0);
-  lv_obj_set_style_bg_opa(row2, LV_OPA_TRANSP, 0);
+  lv_obj_set_style_pad_all(row2, 0, LV_PART_MAIN);
+  lv_obj_set_style_border_width(row2, 0, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(row2, LV_OPA_TRANSP, LV_PART_MAIN);
 
   lv_obj_set_layout(row2, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(row2, LV_FLEX_FLOW_ROW);
@@ -379,7 +379,7 @@ inline lv_obj_t *create_triangle() {
 
   lv_obj_t *label2 = lv_label_create(row2);
   lv_label_set_text(label2, "Angle 2:");
-  lv_obj_set_style_text_color(label2, lv_color_white(), 0);
+  lv_obj_set_style_text_color(label2, lv_color_white(), LV_PART_MAIN);
 
   data->angle2 = lv_textarea_create(row2);
   lv_obj_set_size(data->angle2, 80, 30);
@@ -388,7 +388,7 @@ inline lv_obj_t *create_triangle() {
 
   lv_obj_t *degree2 = lv_label_create(row2);
   lv_label_set_text(degree2, "°");
-  lv_obj_set_style_text_color(degree2, lv_color_white(), 0);
+  lv_obj_set_style_text_color(degree2, lv_color_white(), LV_PART_MAIN);
 
   // Style angle inputs
   lv_obj_t *inputs[] = {
@@ -397,13 +397,13 @@ inline lv_obj_t *create_triangle() {
   };
 
   for (lv_obj_t *input : inputs) {
-    lv_obj_set_style_bg_color(input, lv_color_black(), 0);
-    lv_obj_set_style_bg_opa(input, LV_OPA_COVER, 0);
-    lv_obj_set_style_text_color(input, lv_color_white(), 0);
-    lv_obj_set_style_border_color(input, lv_color_white(), 0);
-    lv_obj_set_style_border_width(input, 1, 0);
+    lv_obj_set_style_bg_color(input, lv_color_black(), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(input, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_set_style_text_color(input, lv_color_white(), LV_PART_MAIN);
+    lv_obj_set_style_border_color(input, lv_color_white(), LV_PART_MAIN);
+    lv_obj_set_style_border_width(input, 1, LV_PART_MAIN);
     // lv_obj_set_style_radius(input, 0, 0);
-    lv_obj_set_style_pad_all(input, 3, 0);
+    lv_obj_set_style_pad_all(input, 3, LV_PART_MAIN);
   }
 
   // Confirm button

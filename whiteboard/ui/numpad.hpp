@@ -228,10 +228,10 @@ inline numpad_data *make_numpad(
 
   lv_obj_set_size(container, width, height);
 
-  lv_obj_set_style_pad_all(container, 2, 0);
-  lv_obj_set_style_pad_gap(container, 2, 0);
-  lv_obj_set_style_border_width(container, 0, 0);
-  lv_obj_set_style_bg_opa(container, LV_OPA_TRANSP, 0);
+  lv_obj_set_style_pad_all(container, 2, LV_PART_MAIN);
+  lv_obj_set_style_pad_gap(container, 2, LV_PART_MAIN);
+  lv_obj_set_style_border_width(container, 0, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(container, LV_OPA_TRANSP, LV_PART_MAIN);
 
   static int32_t columns[] = {
     LV_GRID_FR(1),
@@ -273,7 +273,7 @@ inline numpad_data *make_numpad(
       1
     );
 
-    lv_obj_set_style_radius(button, 2, 0);
+    lv_obj_set_style_radius(button, 2, LV_PART_MAIN);
     lv_obj_set_style_bg_color(
       button,
       lv_color_white(),

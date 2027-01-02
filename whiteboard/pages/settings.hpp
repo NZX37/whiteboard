@@ -91,12 +91,12 @@ inline void confirm_colour_event(lv_event_t *e) {
 inline lv_obj_t *create_settings() {
   lv_obj_t *screen = lv_obj_create(nullptr);
 
-  lv_obj_set_style_bg_color(screen, lv_color_black(), 0);
-  lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, 0);
-  lv_obj_set_style_pad_all(screen, 10, 0);
-  lv_obj_set_style_pad_row(screen, 0, 0);
-  lv_obj_set_style_pad_column(screen, 0, 0);
-  lv_obj_set_style_border_width(screen, 0, 0);
+  lv_obj_set_style_bg_color(screen, lv_color_black(), LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, LV_PART_MAIN);
+  lv_obj_set_style_pad_all(screen, 10, LV_PART_MAIN);
+  lv_obj_set_style_pad_row(screen, 0, LV_PART_MAIN);
+  lv_obj_set_style_pad_column(screen, 0, LV_PART_MAIN);
+  lv_obj_set_style_border_width(screen, 0, LV_PART_MAIN);
 
   auto *selection = new colour_selection;
   lv_obj_add_event_cb(
@@ -151,14 +151,14 @@ inline lv_obj_t *create_settings() {
 
   lv_obj_t *current_label = lv_label_create(current_row);
   lv_label_set_text(current_label, "Current Colour:");
-  lv_obj_set_style_text_color(current_label, lv_color_white(), 0);
-  lv_obj_set_style_text_font(current_label, &lv_font_montserrat_16, 0);
+  lv_obj_set_style_text_color(current_label, lv_color_white(), LV_PART_MAIN);
+  lv_obj_set_style_text_font(current_label, &lv_font_montserrat_16, LV_PART_MAIN);
 
   lv_obj_t *current_colour = lv_obj_create(current_row);
   lv_obj_set_size(current_colour, 88, 24);
-  lv_obj_set_style_bg_color(current_colour, state.dne_colour, 0);
-  lv_obj_set_style_bg_opa(current_colour, LV_OPA_COVER, 0);
-  lv_obj_set_style_border_width(current_colour, 0, 0);
+  lv_obj_set_style_bg_color(current_colour, state.dne_colour, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(current_colour, LV_OPA_COVER, LV_PART_MAIN);
+  lv_obj_set_style_border_width(current_colour, 0, LV_PART_MAIN);
   // lv_obj_set_style_radius(current_colour, 0, 0);
 
   lv_obj_set_grid_cell(
@@ -182,22 +182,22 @@ inline lv_obj_t *create_settings() {
 
   lv_obj_t *sensor_label = lv_label_create(sensor_row);
   lv_label_set_text(sensor_label, "Set from sensor");
-  lv_obj_set_style_text_color(sensor_label, lv_color_white(), 0);
-  lv_obj_set_style_text_font(sensor_label, &lv_font_montserrat_16, 0);
+  lv_obj_set_style_text_color(sensor_label, lv_color_white(), LV_PART_MAIN);
+  lv_obj_set_style_text_font(sensor_label, &lv_font_montserrat_16, LV_PART_MAIN);
 
   lv_obj_t *sensor_colour = lv_obj_create(sensor_row);
   lv_obj_set_size(sensor_colour, 88, 24);
   lv_obj_set_style_bg_color(
     sensor_colour,
     lv_color_hex(0x347FDC),
-    0
+    LV_PART_MAIN
   );
-  lv_obj_set_style_bg_opa(sensor_colour, LV_OPA_COVER, 0);
-  lv_obj_set_style_border_width(sensor_colour, 0, 0);
+  lv_obj_set_style_bg_opa(sensor_colour, LV_OPA_COVER, LV_PART_MAIN);
+  lv_obj_set_style_border_width(sensor_colour, 0, LV_PART_MAIN);
   // lv_obj_set_style_radius(sensor_colour, 0, 0);
 
-  lv_obj_set_style_border_color(sensor_colour, lv_color_white(), 0);
-  lv_obj_set_style_border_width(sensor_colour, 0, 0);
+  lv_obj_set_style_border_color(sensor_colour, lv_color_white(), LV_PART_MAIN);
+  lv_obj_set_style_border_width(sensor_colour, 0, LV_PART_MAIN);
 
   selection->choices[selection->count++] = sensor_colour;
 
@@ -219,8 +219,8 @@ inline lv_obj_t *create_settings() {
   // Recent colours label
   lv_obj_t *recent_label = lv_label_create(screen);
   lv_label_set_text(recent_label, "or pick from recents:");
-  lv_obj_set_style_text_color(recent_label, lv_color_white(), 0);
-  lv_obj_set_style_text_font(recent_label, &lv_font_montserrat_16, 0);
+  lv_obj_set_style_text_color(recent_label, lv_color_white(), LV_PART_MAIN);
+  lv_obj_set_style_text_font(recent_label, &lv_font_montserrat_16, LV_PART_MAIN);
 
   lv_obj_set_grid_cell(
     recent_label,
@@ -240,7 +240,7 @@ inline lv_obj_t *create_settings() {
     LV_FLEX_ALIGN_CENTER,
     LV_FLEX_ALIGN_CENTER
   );
-  lv_obj_set_style_pad_column(recent_row, 10, 0);
+  lv_obj_set_style_pad_column(recent_row, 10, LV_PART_MAIN);
 
   static uint32_t recent_colours[RECENT_NUM] = {
     0xE52F32,
@@ -256,15 +256,15 @@ inline lv_obj_t *create_settings() {
     lv_obj_set_style_bg_color(
       swatch,
       lv_color_hex(recent_colours[i]),
-      0
+      LV_PART_MAIN
     );
-    lv_obj_set_style_bg_opa(swatch, LV_OPA_COVER, 0);
-    lv_obj_set_style_border_width(swatch, 0, 0);
+    lv_obj_set_style_bg_opa(swatch, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_set_style_border_width(swatch, 0, LV_PART_MAIN);
     // lv_obj_set_style_radius(swatch, 0, 0);
-    lv_obj_set_style_pad_all(swatch, 0, 0);
+    lv_obj_set_style_pad_all(swatch, 0, LV_PART_MAIN);
 
-    lv_obj_set_style_border_color(swatch, lv_color_white(), 0);
-    lv_obj_set_style_border_width(swatch, 0, 0);
+    lv_obj_set_style_border_color(swatch, lv_color_white(), LV_PART_MAIN);
+    lv_obj_set_style_border_width(swatch, 0, LV_PART_MAIN);
 
     selection->choices[selection->count++] = swatch;
 
@@ -286,12 +286,12 @@ inline lv_obj_t *create_settings() {
   lv_obj_t *confirm = lv_button_create(screen);
   lv_obj_set_size(confirm, 120, 28);
   set_bg_color_to_white(confirm);
-  lv_obj_set_style_border_width(confirm, 0, 0);
+  lv_obj_set_style_border_width(confirm, 0, LV_PART_MAIN);
   // lv_obj_set_style_radius(confirm, 0, 0);
 
   lv_obj_t *confirm_label = lv_label_create(confirm);
   lv_label_set_text(confirm_label, "Confirm");
-  lv_obj_set_style_text_font(confirm_label, &lv_font_montserrat_16, 0);
+  lv_obj_set_style_text_font(confirm_label, &lv_font_montserrat_16, LV_PART_MAIN);
   lv_obj_center(confirm_label);
 
   lv_obj_add_event_cb(

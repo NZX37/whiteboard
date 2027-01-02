@@ -36,7 +36,7 @@ inline lv_obj_t *make_btn(
   lv_obj_t *btn = lv_button_create(screen);
 
   set_bg_color_to_black(btn);
-  lv_obj_set_style_radius(btn, 0, 0);
+  lv_obj_set_style_radius(btn, 0, LV_PART_MAIN);
 
   lv_obj_set_grid_cell(
     btn,
@@ -62,7 +62,7 @@ inline lv_obj_t *make_btn(
 
   lv_obj_t *label = lv_label_create(btn);
   lv_label_set_text(label, label_text);
-  lv_obj_set_style_text_font(label, font, 0);
+  lv_obj_set_style_text_font(label, font, LV_PART_MAIN);
 
   // goes to page::target .hpp file thing yk
   lv_obj_add_event_cb(
@@ -192,7 +192,7 @@ inline lv_obj_t *make_back_btn(
   lv_obj_set_style_text_font(
     lv_obj_get_child(btn, 0),
     &lv_font_montserrat_16,
-    0
+    LV_PART_MAIN
   );
 
   lv_obj_add_event_cb(

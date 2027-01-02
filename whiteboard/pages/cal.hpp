@@ -275,6 +275,20 @@ inline geometry::drawing cal_make_calendar(
     geometry::append_drawing(result, label);
   }
 
+  Serial.printf("Calendar: %d days, %d weeks\n", days, weeks);
+  Serial.printf("Strokes: %u\n", (unsigned)result.size());
+
+  const geometry::bounds bounds =
+    geometry::calculate_bounds(result);
+
+  Serial.printf(
+    "Bounds: %.2f, %.2f -> %.2f, %.2f\n",
+    bounds.min_x,
+    bounds.min_y,
+    bounds.max_x,
+    bounds.max_y
+  );
+
   return result;
 }
 
@@ -363,9 +377,9 @@ inline lv_obj_t *create_cal() {
 
   set_bg_color_to_black(screen);
 
-  lv_obj_set_style_border_width(screen, 0, 0);
-  lv_obj_set_style_pad_all(screen, 2, 0);
-  lv_obj_set_style_pad_gap(screen, 2, 0);
+  lv_obj_set_style_border_width(screen, 0, LV_PART_MAIN);
+  lv_obj_set_style_pad_all(screen, 2, LV_PART_MAIN);
+  lv_obj_set_style_pad_gap(screen, 2, LV_PART_MAIN);
 
   lv_obj_set_layout(screen, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(screen, LV_FLEX_FLOW_COLUMN);
@@ -389,9 +403,9 @@ inline lv_obj_t *create_cal() {
   lv_obj_t *header = lv_obj_create(screen);
 
   lv_obj_set_size(header, LV_PCT(100), 32);
-  lv_obj_set_style_pad_all(header, 0, 0);
-  lv_obj_set_style_border_width(header, 0, 0);
-  lv_obj_set_style_bg_opa(header, LV_OPA_TRANSP, 0);
+  lv_obj_set_style_pad_all(header, 0, LV_PART_MAIN);
+  lv_obj_set_style_border_width(header, 0, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(header, LV_OPA_TRANSP, LV_PART_MAIN);
 
   lv_obj_set_layout(header, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(header, LV_FLEX_FLOW_ROW);
@@ -413,18 +427,18 @@ inline lv_obj_t *create_cal() {
   lv_obj_t *title = lv_label_create(header);
 
   lv_label_set_text(title, "Calendar");
-  lv_obj_set_style_text_color(title, lv_color_white(), 0);
+  lv_obj_set_style_text_color(title, lv_color_white(), LV_PART_MAIN);
   lv_obj_set_flex_grow(title, 1);
-  lv_obj_set_style_text_align(title, LV_TEXT_ALIGN_CENTER, 0);
+  lv_obj_set_style_text_align(title, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
 
   // Main input area.
   lv_obj_t *bottom = lv_obj_create(screen);
 
   lv_obj_set_size(bottom, LV_PCT(100), 194);
-  lv_obj_set_style_pad_all(bottom, 0, 0);
-  lv_obj_set_style_pad_gap(bottom, 2, 0);
-  lv_obj_set_style_border_width(bottom, 0, 0);
-  lv_obj_set_style_bg_opa(bottom, LV_OPA_TRANSP, 0);
+  lv_obj_set_style_pad_all(bottom, 0, LV_PART_MAIN);
+  lv_obj_set_style_pad_gap(bottom, 2, LV_PART_MAIN);
+  lv_obj_set_style_border_width(bottom, 0, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(bottom, LV_OPA_TRANSP, LV_PART_MAIN);
 
   lv_obj_set_layout(bottom, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(bottom, LV_FLEX_FLOW_ROW);
@@ -439,10 +453,10 @@ inline lv_obj_t *create_cal() {
   lv_obj_t *input_area = lv_obj_create(bottom);
 
   lv_obj_set_size(input_area, 152, 130);
-  lv_obj_set_style_pad_all(input_area, 2, 0);
-  lv_obj_set_style_pad_gap(input_area, 8, 0);
-  lv_obj_set_style_border_width(input_area, 0, 0);
-  lv_obj_set_style_bg_opa(input_area, LV_OPA_TRANSP, 0);
+  lv_obj_set_style_pad_all(input_area, 2, LV_PART_MAIN);
+  lv_obj_set_style_pad_gap(input_area, 8, LV_PART_MAIN);
+  lv_obj_set_style_border_width(input_area, 0, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(input_area, LV_OPA_TRANSP, LV_PART_MAIN);
 
   lv_obj_set_layout(input_area, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(input_area, LV_FLEX_FLOW_COLUMN);
@@ -457,9 +471,9 @@ inline lv_obj_t *create_cal() {
   lv_obj_t *year_row = lv_obj_create(input_area);
 
   lv_obj_set_size(year_row, LV_PCT(100), 32);
-  lv_obj_set_style_pad_all(year_row, 0, 0);
-  lv_obj_set_style_border_width(year_row, 0, 0);
-  lv_obj_set_style_bg_opa(year_row, LV_OPA_TRANSP, 0);
+  lv_obj_set_style_pad_all(year_row, 0, LV_PART_MAIN);
+  lv_obj_set_style_border_width(year_row, 0, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(year_row, LV_OPA_TRANSP, LV_PART_MAIN);
 
   lv_obj_set_layout(year_row, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(year_row, LV_FLEX_FLOW_ROW);
@@ -473,7 +487,7 @@ inline lv_obj_t *create_cal() {
   lv_obj_t *year_label = lv_label_create(year_row);
 
   lv_label_set_text(year_label, "Year:");
-  lv_obj_set_style_text_color(year_label, lv_color_white(), 0);
+  lv_obj_set_style_text_color(year_label, lv_color_white(), LV_PART_MAIN);
 
   data->year = lv_textarea_create(year_row);
 
@@ -487,9 +501,9 @@ inline lv_obj_t *create_cal() {
   lv_obj_t *month_row = lv_obj_create(input_area);
 
   lv_obj_set_size(month_row, LV_PCT(100), 32);
-  lv_obj_set_style_pad_all(month_row, 0, 0);
-  lv_obj_set_style_border_width(month_row, 0, 0);
-  lv_obj_set_style_bg_opa(month_row, LV_OPA_TRANSP, 0);
+  lv_obj_set_style_pad_all(month_row, 0, LV_PART_MAIN);
+  lv_obj_set_style_border_width(month_row, 0, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(month_row, LV_OPA_TRANSP, LV_PART_MAIN);
 
   lv_obj_set_layout(month_row, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(month_row, LV_FLEX_FLOW_ROW);
@@ -503,7 +517,7 @@ inline lv_obj_t *create_cal() {
   lv_obj_t *month_label = lv_label_create(month_row);
 
   lv_label_set_text(month_label, "Month:");
-  lv_obj_set_style_text_color(month_label, lv_color_white(), 0);
+  lv_obj_set_style_text_color(month_label, lv_color_white(), LV_PART_MAIN);
 
   data->month = lv_textarea_create(month_row);
 
@@ -520,13 +534,13 @@ inline lv_obj_t *create_cal() {
   };
 
   for (lv_obj_t *input : inputs) {
-    lv_obj_set_style_bg_color(input, lv_color_black(), 0);
-    lv_obj_set_style_bg_opa(input, LV_OPA_COVER, 0);
-    lv_obj_set_style_text_color(input, lv_color_white(), 0);
-    lv_obj_set_style_border_color(input, lv_color_white(), 0);
-    lv_obj_set_style_border_width(input, 1, 0);
+    lv_obj_set_style_bg_color(input, lv_color_black(), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(input, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_set_style_text_color(input, lv_color_white(), LV_PART_MAIN);
+    lv_obj_set_style_border_color(input, lv_color_white(), LV_PART_MAIN);
+    lv_obj_set_style_border_width(input, 1, LV_PART_MAIN);
     // lv_obj_set_style_radius(input, 0, 0);
-    lv_obj_set_style_pad_all(input, 3, 0);
+    lv_obj_set_style_pad_all(input, 3, LV_PART_MAIN);
   }
 
   // Cursor blinking.
@@ -594,15 +608,15 @@ inline lv_obj_t *create_cal() {
   //   data->keyboard
   // );
 
-  lv_textarea_set_cursor_pos(
-    data->year,
-    LV_TEXTAREA_CURSOR_LAST
-  );
+  // lv_textarea_set_cursor_pos(
+  //   data->year,
+  //   LV_TEXTAREA_CURSOR_LAST
+  // );
 
-  lv_textarea_set_cursor_pos(
-    data->month,
-    LV_TEXTAREA_CURSOR_LAST
-  );
+  // lv_textarea_set_cursor_pos(
+  //   data->month,
+  //   LV_TEXTAREA_CURSOR_LAST
+  // );
 
   lv_obj_add_state(data->year, LV_STATE_FOCUSED);
 

@@ -5,8 +5,8 @@
 inline lv_obj_t *create_templates() {
   lv_obj_t *screen = lv_obj_create(nullptr);
 
-  lv_obj_set_style_pad_all(screen, 1, 0);
-  lv_obj_set_style_pad_gap(screen, 1, 0);
+  lv_obj_set_style_pad_all(screen, 1, LV_PART_MAIN);
+  lv_obj_set_style_pad_gap(screen, 1, LV_PART_MAIN);
 
   lv_obj_set_layout(screen, LV_LAYOUT_GRID);
 

@@ -45,7 +45,7 @@ static void my_touch_read(
   if (lcd.getTouch(&x, &y)) {
     // Serial.printf("Touch: x=%ld, y=%ld\n", (long)x, (long)y);
     data->state = LV_INDEV_STATE_PRESSED;
-    data->point.x = data->point.x = 319 - x;
+    data->point.x = 319 - x;
     data->point.y = y;
   } else {
     data->state = LV_INDEV_STATE_RELEASED;
@@ -91,21 +91,24 @@ void setup() {
   Serial.println("Setup done");
 }
 
+#include "debug/heap.hpp"
+
 void loop() {
   lv_timer_handler();
 
-  // static unsigned long last_print = 0;
-  // if (millis() - last_print >= 1000) {
-  //   last_print = millis();
-  //   Serial.printf(
-  //     "Free heap: %u\n"
-  //     "Minimum free heap: %u\n"
-  //     "Largest free block: %u\n\n",
-  //     ESP.getFreeHeap(),
-  //     ESP.getMinFreeHeap(),
-  //     ESP.getMaxAllocHeap()
-  //   );
-  // }
+  static unsigned long last_print = 0;
+  if (millis() - last_print >= 1000) {
+    last_print = millis();
+    Serial.printf(
+      "Free heap: %u\n"
+      "Minimum free heap: %u\n"
+      "Largest free block: %u\n\n",
+      ESP.getFreeHeap(),
+      ESP.getMinFreeHeap(),
+      ESP.getMaxAllocHeap()
+    );
+    print_lvgl_memory();
+  }
 
   delay(5);
 }

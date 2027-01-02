@@ -173,9 +173,9 @@ namespace scale_page {
 
     lv_line_set_points(line, points, 2);
 
-    lv_obj_set_style_line_color(line, colour, 0);
-    lv_obj_set_style_line_width(line, width, 0);
-    lv_obj_set_style_line_rounded(line, true, 0);
+    lv_obj_set_style_line_color(line, colour, LV_PART_MAIN);
+    lv_obj_set_style_line_width(line, width, LV_PART_MAIN);
+    lv_obj_set_style_line_rounded(line, true, LV_PART_MAIN);
 
     return line;
   }
@@ -204,9 +204,9 @@ inline lv_obj_t *create_scale() {
 
   set_bg_color_to_black(screen);
 
-  lv_obj_set_style_border_width(screen, 0, 0);
-  lv_obj_set_style_pad_all(screen, 0, 0);
-  lv_obj_set_style_pad_gap(screen, 0, 0);
+  lv_obj_set_style_border_width(screen, 0, LV_PART_MAIN);
+  lv_obj_set_style_pad_all(screen, 0, LV_PART_MAIN);
+  lv_obj_set_style_pad_gap(screen, 0, LV_PART_MAIN);
 
   lv_obj_set_layout(screen, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(screen, LV_FLEX_FLOW_COLUMN);
@@ -230,9 +230,9 @@ inline lv_obj_t *create_scale() {
   lv_obj_t *header = lv_obj_create(screen);
 
   lv_obj_set_size(header, LV_PCT(100), 32);
-  lv_obj_set_style_pad_all(header, 0, 0);
-  lv_obj_set_style_border_width(header, 0, 0);
-  lv_obj_set_style_bg_opa(header, LV_OPA_TRANSP, 0);
+  lv_obj_set_style_pad_all(header, 0, LV_PART_MAIN);
+  lv_obj_set_style_border_width(header, 0, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(header, LV_OPA_TRANSP, LV_PART_MAIN);
 
   lv_obj_set_layout(header, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(header, LV_FLEX_FLOW_ROW);
@@ -254,9 +254,9 @@ inline lv_obj_t *create_scale() {
   lv_obj_t *title = lv_label_create(header);
 
   lv_label_set_text(title, "Place line on a known length");
-  lv_obj_set_style_text_color(title, lv_color_white(), 0);
-  lv_obj_set_style_text_font(title, &lv_font_montserrat_14, 0);
-  lv_obj_set_style_text_align(title, LV_TEXT_ALIGN_CENTER, 0);
+  lv_obj_set_style_text_color(title, lv_color_white(), LV_PART_MAIN);
+  lv_obj_set_style_text_font(title, &lv_font_montserrat_14, LV_PART_MAIN);
+  lv_obj_set_style_text_align(title, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
   lv_obj_set_flex_grow(title, 1);
 
   // Main content.
@@ -265,10 +265,10 @@ inline lv_obj_t *create_scale() {
   lv_obj_set_size(content, LV_PCT(100), 0);
   lv_obj_set_flex_grow(content, 1);
 
-  lv_obj_set_style_pad_all(content, 0, 0);
-  lv_obj_set_style_pad_gap(content, 2, 0);
-  lv_obj_set_style_border_width(content, 0, 0);
-  lv_obj_set_style_bg_opa(content, LV_OPA_TRANSP, 0);
+  lv_obj_set_style_pad_all(content, 0, LV_PART_MAIN);
+  lv_obj_set_style_pad_gap(content, 2, LV_PART_MAIN);
+  lv_obj_set_style_border_width(content, 0, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(content, LV_OPA_TRANSP, LV_PART_MAIN);
 
   lv_obj_set_layout(content, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(content, LV_FLEX_FLOW_ROW);
@@ -288,17 +288,17 @@ inline lv_obj_t *create_scale() {
   lv_obj_set_style_bg_color(
     data->canvas,
     lv_color_black(),
-    0
+    LV_PART_MAIN
   );
-  lv_obj_set_style_bg_opa(data->canvas, LV_OPA_COVER, 0);
+  lv_obj_set_style_bg_opa(data->canvas, LV_OPA_COVER, LV_PART_MAIN);
   lv_obj_set_style_border_color(
     data->canvas,
     lv_color_white(),
-    0
+    LV_PART_MAIN
   );
-  lv_obj_set_style_border_width(data->canvas, 1, 0);
-  lv_obj_set_style_radius(data->canvas, 0, 0);
-  lv_obj_set_style_pad_all(data->canvas, 0, 0);
+  lv_obj_set_style_border_width(data->canvas, 1, LV_PART_MAIN);
+  lv_obj_set_style_radius(data->canvas, 0, LV_PART_MAIN);
+  lv_obj_set_style_pad_all(data->canvas, 0, LV_PART_MAIN);
 
   lv_obj_clear_flag(data->canvas, LV_OBJ_FLAG_SCROLLABLE);
   lv_obj_set_scrollbar_mode(
@@ -311,10 +311,10 @@ inline lv_obj_t *create_scale() {
 
   lv_obj_set_size(controls, 116, LV_PCT(100));
 
-  lv_obj_set_style_pad_all(controls, 2, 0);
-  lv_obj_set_style_pad_gap(controls, 2, 0);
-  lv_obj_set_style_border_width(controls, 0, 0);
-  lv_obj_set_style_bg_opa(controls, LV_OPA_TRANSP, 0);
+  lv_obj_set_style_pad_all(controls, 2, LV_PART_MAIN);
+  lv_obj_set_style_pad_gap(controls, 2, LV_PART_MAIN);
+  lv_obj_set_style_border_width(controls, 0, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(controls, LV_OPA_TRANSP, LV_PART_MAIN);
 
   lv_obj_set_layout(controls, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(controls, LV_FLEX_FLOW_COLUMN);
@@ -330,9 +330,9 @@ inline lv_obj_t *create_scale() {
 
   lv_obj_set_size(input_row, LV_PCT(100), 27);
 
-  lv_obj_set_style_pad_all(input_row, 0, 0);
-  lv_obj_set_style_border_width(input_row, 0, 0);
-  lv_obj_set_style_bg_opa(input_row, LV_OPA_TRANSP, 0);
+  lv_obj_set_style_pad_all(input_row, 0, LV_PART_MAIN);
+  lv_obj_set_style_border_width(input_row, 0, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(input_row, LV_OPA_TRANSP, LV_PART_MAIN);
 
   lv_obj_set_layout(input_row, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(input_row, LV_FLEX_FLOW_ROW);
@@ -353,27 +353,27 @@ inline lv_obj_t *create_scale() {
   lv_obj_set_style_bg_color(
     data->textarea,
     lv_color_black(),
-    0
+    LV_PART_MAIN
   );
   lv_obj_set_style_bg_opa(
     data->textarea,
     LV_OPA_COVER,
-    0
+    LV_PART_MAIN
   );
   lv_obj_set_style_text_color(
     data->textarea,
     lv_color_white(),
-    0
+    LV_PART_MAIN
   );
   lv_obj_set_style_border_color(
     data->textarea,
     lv_color_white(),
-    0
+    LV_PART_MAIN
   );
   lv_obj_set_style_border_width(
     data->textarea,
     1,
-    0
+    LV_PART_MAIN
   );
 
   numpad_style_textarea(data->textarea);
@@ -384,17 +384,17 @@ inline lv_obj_t *create_scale() {
   lv_obj_set_style_text_color(
     unit,
     lv_color_white(),
-    0
+    LV_PART_MAIN
   );
   lv_obj_set_style_text_font(
     unit,
     &lv_font_montserrat_14,
-    0
+    LV_PART_MAIN
   );
   lv_obj_set_style_text_align(
     unit,
     LV_TEXT_ALIGN_CENTER,
-    0
+    LV_PART_MAIN
   );
 
   lv_obj_set_flex_grow(unit, 1);
@@ -416,7 +416,7 @@ inline lv_obj_t *create_scale() {
   lv_obj_set_style_border_width(
     done,
     0,
-    0
+    LV_PART_MAIN
   );
 
   lv_obj_t *done_label = lv_label_create(done);
@@ -425,7 +425,7 @@ inline lv_obj_t *create_scale() {
   lv_obj_set_style_text_color(
     done_label,
     lv_color_black(),
-    0
+    LV_PART_MAIN
   );
 
   lv_obj_center(done_label);
@@ -481,25 +481,25 @@ inline lv_obj_t *create_scale() {
     lv_obj_set_style_bg_opa(
       data->handles[i],
       LV_OPA_TRANSP,
-      0
+      LV_PART_MAIN
     );
 
     lv_obj_set_style_border_width(
       data->handles[i],
       0,
-      0
+      LV_PART_MAIN
     );
 
     lv_obj_set_style_shadow_width(
       data->handles[i],
       0,
-      0
+      LV_PART_MAIN
     );
 
     lv_obj_set_style_pad_all(
       data->handles[i],
       0,
-      0
+      LV_PART_MAIN
     );
 
     lv_obj_t *indicator = lv_obj_create(data->handles[i]);
@@ -512,26 +512,26 @@ inline lv_obj_t *create_scale() {
 
     lv_obj_center(indicator);
 
-    lv_obj_set_style_radius(indicator, 0, 0);
+    lv_obj_set_style_radius(indicator, 0, LV_PART_MAIN);
     lv_obj_set_style_bg_color(
       indicator,
       lv_color_hex(0x2878E8),
-      0
+      LV_PART_MAIN
     );
     lv_obj_set_style_bg_opa(
       indicator,
       LV_OPA_COVER,
-      0
+      LV_PART_MAIN
     );
     lv_obj_set_style_border_width(
       indicator,
       0,
-      0
+      LV_PART_MAIN
     );
     lv_obj_set_style_pad_all(
       indicator,
       0,
-      0
+      LV_PART_MAIN
     );
 
     lv_obj_clear_flag(

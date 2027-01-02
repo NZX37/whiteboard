@@ -76,22 +76,22 @@ inline void open_leave_modal(lv_event_t *e) {
     LV_FLEX_ALIGN_CENTER
   );
 
-  lv_obj_set_style_pad_all(dialog, 10, 0);
-  lv_obj_set_style_pad_row(dialog, 12, 0);
+  lv_obj_set_style_pad_all(dialog, 10, LV_PART_MAIN);
+  lv_obj_set_style_pad_row(dialog, 12, LV_PART_MAIN);
 
   // Confirmation message
   lv_obj_t *label = lv_label_create(dialog);
-  lv_obj_set_style_text_font(label, &lv_font_montserrat_16, 0);
+  lv_obj_set_style_text_font(label, &lv_font_montserrat_16, LV_PART_MAIN);
   lv_label_set_text(label, "All progress will be lost.\nAre you sure?");
-  lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, 0);
+  lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
 
   // Button row
   lv_obj_t *buttons = lv_obj_create(dialog);
   lv_obj_set_size(buttons, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
-  lv_obj_set_style_bg_opa(buttons, LV_OPA_TRANSP, 0);
-  lv_obj_set_style_border_width(buttons, 0, 0);
-  lv_obj_set_style_pad_all(buttons, 0, 0);
-  lv_obj_set_style_pad_column(buttons, 16, 0);
+  lv_obj_set_style_bg_opa(buttons, LV_OPA_TRANSP, LV_PART_MAIN);
+  lv_obj_set_style_border_width(buttons, 0, LV_PART_MAIN);
+  lv_obj_set_style_pad_all(buttons, 0, LV_PART_MAIN);
+  lv_obj_set_style_pad_column(buttons, 16, LV_PART_MAIN);
   lv_obj_set_flex_flow(buttons, LV_FLEX_FLOW_ROW);
 
   // Cancel button
@@ -100,7 +100,7 @@ inline void open_leave_modal(lv_event_t *e) {
   lv_obj_set_style_text_font(
     lv_obj_get_child(cancel_btn, 0),
     &lv_font_montserrat_16,
-    0
+    LV_PART_MAIN
   );
 
   lv_obj_add_event_cb(
@@ -115,11 +115,11 @@ inline void open_leave_modal(lv_event_t *e) {
   lv_obj_set_size(confirm_btn, 104, 32);
 
   set_bg_color_to_white(confirm_btn);
-  lv_obj_set_style_border_width(confirm_btn, 0, 0);
+  lv_obj_set_style_border_width(confirm_btn, 0, LV_PART_MAIN);
 
   lv_obj_t *confirm_label = lv_label_create(confirm_btn);
   lv_label_set_text(confirm_label, "Yes, leave");
-  lv_obj_set_style_text_font(confirm_label, &lv_font_montserrat_16, 0);
+  lv_obj_set_style_text_font(confirm_label, &lv_font_montserrat_16, LV_PART_MAIN);
   lv_obj_center(confirm_label);
 
 
@@ -159,7 +159,7 @@ inline lv_obj_t *make_back_btn_with_popup(
   lv_obj_set_style_text_font(
     lv_obj_get_child(btn, 0),
     &lv_font_montserrat_16,
-    0
+    LV_PART_MAIN
   );
 
   lv_obj_add_event_cb(

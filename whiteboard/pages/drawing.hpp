@@ -99,8 +99,8 @@ inline lv_obj_t *create_drawing() {
   data->back_btn = make_back_btn(header, 64, 24, "Back", page::scale);
 
   data->pause_button = make_control_btn_base(header, 64, 24);
-  lv_obj_set_style_border_width(data->pause_button, 0, 0);
-  lv_obj_set_style_shadow_width(data->pause_button, 0, 0);
+  lv_obj_set_style_border_width(data->pause_button, 0, LV_PART_MAIN);
+  lv_obj_set_style_shadow_width(data->pause_button, 0, LV_PART_MAIN);
   lv_obj_add_flag(data->pause_button, LV_OBJ_FLAG_HIDDEN);
 
   data->pause_label = lv_label_create(data->pause_button);
@@ -120,9 +120,9 @@ inline lv_obj_t *create_drawing() {
 
   lv_obj_t *progress = lv_label_create(header);
   lv_label_set_text(progress, "Progress: 0%");
-  lv_obj_set_style_text_font(progress, &lv_font_montserrat_16, 0);
+  lv_obj_set_style_text_font(progress, &lv_font_montserrat_16, LV_PART_MAIN);
   lv_obj_set_flex_grow(progress, 1);
-  lv_obj_set_style_text_align(progress, LV_TEXT_ALIGN_RIGHT, 0);
+  lv_obj_set_style_text_align(progress, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN);
 
   // Start button or active drawing title.
   lv_obj_t *action_area = lv_obj_create(screen);

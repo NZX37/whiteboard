@@ -6,9 +6,9 @@ inline lv_obj_t *create_manual() {
   lv_obj_t *screen = lv_obj_create(nullptr);
   set_bg_color_to_black(screen);
 
-  lv_obj_set_style_pad_all(screen, 0, 0);
-  lv_obj_set_style_border_width(screen, 0, 0);
-  lv_obj_set_style_pad_gap(screen, 0, 0);
+  lv_obj_set_style_pad_all(screen, 0, LV_PART_MAIN);
+  lv_obj_set_style_border_width(screen, 0, LV_PART_MAIN);
+  lv_obj_set_style_pad_gap(screen, 0, LV_PART_MAIN);
 
   // Outer grid: header + controls
   static int32_t cols[] = {
@@ -25,9 +25,9 @@ inline lv_obj_t *create_manual() {
   // Header
   lv_obj_t *header = lv_obj_create(screen);
   set_bg_color_to_black(header);
-  lv_obj_set_style_pad_all(header, 0, 0);
-  lv_obj_set_style_border_width(header, 0, 0);
-  lv_obj_set_style_pad_gap(header, 0, 0);
+  lv_obj_set_style_pad_all(header, 0, LV_PART_MAIN);
+  lv_obj_set_style_border_width(header, 0, LV_PART_MAIN);
+  lv_obj_set_style_pad_gap(header, 0, LV_PART_MAIN);
 
   static int32_t header_cols[] = {
     84, LV_GRID_FR(1), LV_GRID_TEMPLATE_LAST
@@ -53,7 +53,7 @@ inline lv_obj_t *create_manual() {
   lv_obj_set_style_text_font(
     lv_obj_get_child(back, 0),
     &lv_font_montserrat_16,
-    0
+    LV_PART_MAIN
   );
 
   lv_obj_add_event_cb(
@@ -73,7 +73,7 @@ inline lv_obj_t *create_manual() {
 
   lv_obj_t *title = lv_label_create(header);
   lv_label_set_text(title, "Manual Control");
-  lv_obj_set_style_text_font(title, &lv_font_montserrat_16, 0);
+  lv_obj_set_style_text_font(title, &lv_font_montserrat_16, LV_PART_MAIN);
 
   lv_obj_set_grid_cell(
     title,
@@ -84,9 +84,9 @@ inline lv_obj_t *create_manual() {
   // Left: 3x3 D-pad grid
   lv_obj_t *dpad = lv_obj_create(screen);
   set_bg_color_to_black(dpad);
-  lv_obj_set_style_pad_all(dpad, 0, 0);
-  lv_obj_set_style_border_width(dpad, 0, 0);
-  lv_obj_set_style_pad_gap(dpad, 0, 0);
+  lv_obj_set_style_pad_all(dpad, 0, LV_PART_MAIN);
+  lv_obj_set_style_border_width(dpad, 0, LV_PART_MAIN);
+  lv_obj_set_style_pad_gap(dpad, 0, LV_PART_MAIN);
 
   static int32_t dpad_cols[] = {
     LV_GRID_FR(1),
@@ -154,11 +154,11 @@ inline lv_obj_t *create_manual() {
   // Right: Marker and Duster
   lv_obj_t *panel = lv_obj_create(screen);
   set_bg_color_to_black(panel);
-  lv_obj_set_style_pad_all(panel, 0, 0);
-  lv_obj_set_style_border_width(panel, 0, 0);
-  lv_obj_set_style_pad_gap(panel, 0, 0);
-  lv_obj_set_style_pad_row(panel, 0, 0);
-  lv_obj_set_style_pad_column(panel, 0, 0);
+  lv_obj_set_style_pad_all(panel, 0, LV_PART_MAIN);
+  lv_obj_set_style_border_width(panel, 0, LV_PART_MAIN);
+  lv_obj_set_style_pad_gap(panel, 0, LV_PART_MAIN);
+  lv_obj_set_style_pad_row(panel, 0, LV_PART_MAIN);
+  lv_obj_set_style_pad_column(panel, 0, LV_PART_MAIN);
 
   static int32_t panel_cols[] = {
     LV_GRID_FR(1),
@@ -184,7 +184,7 @@ inline lv_obj_t *create_manual() {
   // Marker title
   lv_obj_t *marker = lv_label_create(panel);
   lv_label_set_text(marker, LV_SYMBOL_EDIT " Marker");
-  lv_obj_set_style_text_font(marker, &lv_font_montserrat_16, 0);
+  lv_obj_set_style_text_font(marker, &lv_font_montserrat_16, LV_PART_MAIN);
 
   lv_obj_set_grid_cell(
     marker,
@@ -214,8 +214,8 @@ inline lv_obj_t *create_manual() {
   lv_obj_t *duster_row = lv_obj_create(panel);
   set_bg_color_to_black(duster_row);
 
-  lv_obj_set_style_pad_all(duster_row, 0, 0);
-  lv_obj_set_style_border_width(duster_row, 0, 0);
+  lv_obj_set_style_pad_all(duster_row, 0, LV_PART_MAIN);
+  lv_obj_set_style_border_width(duster_row, 0, LV_PART_MAIN);
   lv_obj_set_layout(duster_row, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(duster_row, LV_FLEX_FLOW_ROW);
   lv_obj_set_flex_align(
@@ -229,7 +229,7 @@ inline lv_obj_t *create_manual() {
 
   lv_obj_t *duster = lv_label_create(duster_row);
   lv_label_set_text(duster, "Duster");
-  lv_obj_set_style_text_font(duster, &lv_font_montserrat_16, 0);
+  lv_obj_set_style_text_font(duster, &lv_font_montserrat_16, LV_PART_MAIN);
 
   lv_obj_set_grid_cell(
     duster_row,

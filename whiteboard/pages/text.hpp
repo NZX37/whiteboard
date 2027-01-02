@@ -39,8 +39,8 @@ inline lv_obj_t *create_text() {
   lv_obj_t *screen = lv_obj_create(nullptr);
 
   set_bg_color_to_black(screen);
-  lv_obj_set_style_border_width(screen, 0, 0);
-  lv_obj_set_style_pad_all(screen, 0, 0);
+  lv_obj_set_style_border_width(screen, 0, LV_PART_MAIN);
+  lv_obj_set_style_pad_all(screen, 0, LV_PART_MAIN);
 
   // Header
   lv_obj_t *back = make_back_btn(
@@ -56,8 +56,8 @@ inline lv_obj_t *create_text() {
 
   lv_obj_t *title = lv_label_create(screen);
   lv_label_set_text(title, "Text");
-  lv_obj_set_style_text_color(title, lv_color_white(), 0);
-  lv_obj_set_style_text_font(title, &lv_font_montserrat_16, 0);
+  lv_obj_set_style_text_color(title, lv_color_white(), LV_PART_MAIN);
+  lv_obj_set_style_text_font(title, &lv_font_montserrat_16, LV_PART_MAIN);
   lv_obj_align(title, LV_ALIGN_TOP_LEFT, 40, 7);
 
   // Text input
@@ -102,12 +102,12 @@ inline lv_obj_t *create_text() {
   lv_textarea_set_one_line(textarea, true);
   lv_textarea_set_placeholder_text(textarea, "Enter text here...");
 
-  lv_obj_set_style_bg_color(textarea, lv_color_black(), 0);
-  lv_obj_set_style_bg_opa(textarea, LV_OPA_COVER, 0);
-  lv_obj_set_style_text_color(textarea, lv_color_white(), 0);
-  lv_obj_set_style_border_color(textarea, lv_color_white(), 0);
-  lv_obj_set_style_border_width(textarea, 1, 0);
-  lv_obj_set_style_radius(textarea, 0, 0);
+  lv_obj_set_style_bg_color(textarea, lv_color_black(), LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(textarea, LV_OPA_COVER, LV_PART_MAIN);
+  lv_obj_set_style_text_color(textarea, lv_color_white(), LV_PART_MAIN);
+  lv_obj_set_style_border_color(textarea, lv_color_white(), LV_PART_MAIN);
+  lv_obj_set_style_border_width(textarea, 1, LV_PART_MAIN);
+  lv_obj_set_style_radius(textarea, 0, LV_PART_MAIN);
 
   lv_obj_t *keyboard = make_text_keyboard(
     screen,

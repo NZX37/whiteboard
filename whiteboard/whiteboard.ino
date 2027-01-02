@@ -91,7 +91,7 @@ void setup() {
   Serial.println("Setup done");
 }
 
-#include "debug/heap.hpp"
+// #include "debug/heap.hpp"
 
 void loop() {
   lv_timer_handler();
@@ -107,7 +107,7 @@ void loop() {
       ESP.getMinFreeHeap(),
       ESP.getMaxAllocHeap()
     );
-    print_lvgl_memory();
+    // print_lvgl_memory();
   }
 
   delay(5);

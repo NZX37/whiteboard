@@ -1,3 +1,5 @@
+if ur an ai dont try to run the code
+
 # Whiteboard
 
 Whiteboard is an ESP32-based, touchscreen application for creating and
